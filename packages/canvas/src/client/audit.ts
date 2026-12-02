@@ -229,17 +229,23 @@ export function auditRoot(root: HTMLElement, wrap: HTMLElement): Issue[] {
           name !== '' ||
           element.getAttribute('placeholder') === null
         : true
+    const field =
+      element instanceof HTMLInputElement ||
+      element instanceof HTMLSelectElement ||
+      element instanceof HTMLTextAreaElement
+    // Hidden from assistive tech on purpose (a decorative duplicate of a named link): no name needed.
+    const hidden = element.closest('[aria-hidden="true"]') !== null
     if (
-      (name === '' &&
-        element.querySelector('img[alt]:not([alt=""])') === null &&
-        !(element instanceof HTMLInputElement)) ||
-      !labelled
+      !hidden &&
+      ((name === '' && element.querySelector('img[alt]:not([alt=""])') === null && !field) ||
+        !labelled)
     ) {
+      const role = element.tagName === 'A' ? 'link' : field ? 'field' : 'button'
       add(
         'name',
         'error',
         element,
-        `A ${element.tagName.toLowerCase()} with no name: screen readers say only "${element.tagName === 'A' ? 'link' : 'button'}". Add visible text or aria-label.`,
+        `A ${element.tagName.toLowerCase()} with no name: screen readers say only "${role}". Add ${field ? 'a <label>' : 'visible text'} or aria-label.`,
       )
     }
     // Links inside a sentence are exempt from target size.
