@@ -4,7 +4,9 @@ import ChevronDown from 'lucide-solid/icons/chevron-down'
 import Languages from 'lucide-solid/icons/languages'
 import MessageSquare from 'lucide-solid/icons/message-square'
 import Monitor from 'lucide-solid/icons/monitor'
-import Palette from 'lucide-solid/icons/palette'
+import Smartphone from 'lucide-solid/icons/smartphone'
+import SwatchBook from 'lucide-solid/icons/swatch-book'
+import Tablet from 'lucide-solid/icons/tablet'
 import X from 'lucide-solid/icons/x'
 import { type JSX, onCleanup, onMount, Show } from 'solid-js'
 import type { Option } from '../model.ts'
@@ -159,7 +161,15 @@ export function Player(props: PlayerProps) {
         <span class={styles.sep} />
         <Choice
           label="Device"
-          icon={<Monitor {...ICON} />}
+          icon={
+            props.width < 600 ? (
+              <Smartphone {...ICON} />
+            ) : props.width < 1024 ? (
+              <Tablet {...ICON} />
+            ) : (
+              <Monitor {...ICON} />
+            )
+          }
           options={deviceOptions()}
           value={device()}
           onChange={(id) => {
@@ -197,7 +207,7 @@ export function Player(props: PlayerProps) {
         <Show when={props.themes.length > 1}>
           <Choice
             label="Theme"
-            icon={<Palette {...ICON} />}
+            icon={<SwatchBook {...ICON} />}
             options={props.themes}
             value={props.theme}
             onChange={props.onTheme}
