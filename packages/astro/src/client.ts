@@ -33,7 +33,9 @@ export function astroRenderer(
     name: 'astro',
     async mount(target, render, context) {
       const artboard = render(context)
-      const response = await fetch(path(board, artboard))
+      const query = new URLSearchParams({ theme: context.theme.id })
+      if (context.locale !== undefined) query.set('locale', context.locale.id)
+      const response = await fetch(`${path(board, artboard)}?${query}`)
       const text = await response.text()
       if (!response.ok)
         throw new Error(
