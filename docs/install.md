@@ -65,20 +65,35 @@ export default defineConfig({ plugins: [react(), pinup()] })
 ```ts
 // astro.config.ts
 import { pinup } from '@zvirb/pinup-astro'
-import config from '../../pinup.config.ts'
 
-export default defineConfig({ integrations: [pinup(config)] })
+export default defineConfig({ integrations: [pinup()] })
 ```
 
 The canvas is at `/__pinup/` on `astro dev`, and Astro renders the `.astro` boards server-side.
-See `examples/astro`.
-
-An Astro artboard names a component and its props. To follow the canvas's theme and language
-switchers (and show every language side by side), make `props` (or `slot`) a function of them:
+`pinup()` finds `pinup.config.ts` from the site upward and restarts `astro dev` when it changes.
+The site's global CSS (element defaults, fonts, tokens) goes in the config's `setup`, which the
+canvas loads once for every artboard:
 
 ```ts
-{ id: 'desktop', device: 'desktop', component: Hero, props: ({ locale }) => ({ locale }) }
+// pinup.config.ts
+setup: ['packages/ui/src/styles/base.css'],
 ```
+
+A board names its component once and gets an artboard per device (desktop and mobile unless it
+says `devices`). `props` can be a function of the artboard's language and theme, so the board
+follows the canvas's switchers and shows every language side by side:
+
+```ts
+// packages/ui/src/hero/hero.pinup.ts
+import { defineBoard } from '@zvirb/pinup-astro'
+import Hero from './Hero.astro'
+
+export default defineBoard({ title: 'Hero', component: Hero, props: ({ locale }) => ({ locale }) })
+```
+
+List `artboards` for variants instead: `[{ id: 'quiet', width: 320, props: { variant: 'quiet' } }]`,
+each falling back to the board's `component`, `props` and `slot`. Pass `layout` to `pinup()` to
+wrap every artboard in an Astro layout of your own. See `examples/astro`.
 
 ## What stays on your machine
 

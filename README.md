@@ -78,7 +78,8 @@ export default defineBoard({
 ```
 
 Comments are pinned to board and artboard ids, so keep those stable and rename titles freely.
-`render` gets the artboard's theme, language and size.
+`render` gets the artboard's theme, language and size. With one `render` and no `artboards`, a
+board shows it on desktop and mobile: `defineBoard({ title: 'Feed', render: () => <Feed /> })`.
 
 To run the canvas inside an app's own Vite server instead, at `/__pinup/`, add `pinup()` from
 `@zvirb/pinup-vite` to its plugins: [adding Pinup to an existing Vite app](packages/vite/README.md)

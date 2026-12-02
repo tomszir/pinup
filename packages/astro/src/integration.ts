@@ -1,4 +1,6 @@
-// `pinup(config)` in astro.config's integrations. Dev only: `astro build` never sees it.
+// `pinup()` in astro.config's integrations. Dev only: `astro build` never sees it. It finds
+// pinup.config.ts from the site upward (with pinup.local.ts over it, like the CLI) and restarts
+// astro dev when either changes; `pinup(config)` takes one explicitly instead.
 //
 //   /__pinup/                              the canvas
 //   /__pinup/render/<board>/<artboard>/    one artboard, rendered by Astro (the canvas fetches it)
@@ -10,6 +12,7 @@ import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findBoards, pinup as pinupVite } from '@zvirb/pinup-canvas/vite'
 import { boardIdFromPath, type PinupConfig } from '@zvirb/pinup-core'
+import { findConfig, loadConfig } from '@zvirb/pinup-core/node'
 import type { AstroIntegration } from 'astro'
 import type { AstroBoard } from './index.ts'
 
@@ -20,7 +23,10 @@ const CLIENT = fileURLToPath(
 )
 
 export interface AstroOptions {
-  /** The monorepo root (where pinup.config.ts and the comments file are). Default: two up from the site. */
+  /**
+   * The monorepo root (where pinup.config.ts and the comments file are). Default: the directory
+   * of the nearest pinup.config.ts at or above the site.
+   */
   root?: string | URL
   /** An Astro layout taking a default slot: wraps every artboard (global CSS, fonts). */
   layout?: string | URL
@@ -29,20 +35,49 @@ export interface AstroOptions {
 const toPath = (value: string | URL) =>
   value instanceof URL ? fileURLToPath(value) : resolve(value)
 
-export function pinup(config: PinupConfig, options: AstroOptions = {}): AstroIntegration {
+const isConfig = (value: unknown): value is PinupConfig =>
+  typeof value === 'object' && value !== null && 'boundary' in value && 'themes' in value
+
+/** `pinup()`, `pinup({ layout })`, or `pinup(config, { layout })`. */
+export function pinup(
+  configOrOptions?: PinupConfig | AstroOptions,
+  maybeOptions: AstroOptions = {},
+): AstroIntegration {
+  const given = isConfig(configOrOptions) ? configOrOptions : undefined
+  const options = isConfig(configOrOptions) ? maybeOptions : (configOrOptions ?? maybeOptions)
   return {
     name: '@zvirb/pinup-astro',
     hooks: {
-      'astro:config:setup': ({
+      'astro:config:setup': async ({
         command,
         config: astro,
         injectRoute,
         updateConfig,
         createCodegenDir,
+        addWatchFile,
       }) => {
         if (command !== 'dev') return
         const site = fileURLToPath(astro.root)
-        const root = options.root === undefined ? resolve(site, '../..') : toPath(options.root)
+        const from = options.root === undefined ? site : toPath(options.root)
+        let config: PinupConfig
+        let root: string
+        if (given === undefined) {
+          const loaded = await loadConfig(from, true)
+          config = loaded.config
+          root = loaded.root
+          // pinup.local.ts is watched even before it exists: creating one switches backends too.
+          addWatchFile(loaded.path)
+          addWatchFile(loaded.localPath ?? resolve(loaded.root, 'pinup.local.ts'))
+        } else {
+          config = given
+          const found = findConfig(from)
+          root =
+            options.root !== undefined
+              ? toPath(options.root)
+              : found === undefined
+                ? resolve(site, '../..')
+                : dirname(found)
+        }
         const slash = astro.trailingSlash === 'never' ? '' : '/'
         const astroBoards = () =>
           findBoards(config, root, (file) => file.endsWith('.astro') || !isAstroBoardFile(file))

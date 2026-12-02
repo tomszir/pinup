@@ -24,7 +24,7 @@ them with a one-off script, or resolve them before switching.
 | Step | Change                                                                                                                                                                       |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | `packages/ui` already holds the components. Move the sections and components from `apps/site/src` into it.                                                                   |
-| 2    | Replace `packages/canvas` with `@zvirb/pinup-astro`: `integrations: [pinup(config, { layout: './src/layouts/Artboard.astro' })]`.                                            |
+| 2    | Replace `packages/canvas` with `@zvirb/pinup-astro`: `integrations: [pinup()]`, global CSS in the config's `setup`.                                                          |
 | 3    | `*.story.astro` become `*.pinup.ts` boards with `{ component, props, slot }` per artboard. Pages become boards of their sections, with a desktop and a mobile artboard each. |
 | 4    | Replace `--nb-vh` with `--pinup-vh`, and `@media` width queries in sections with `@container`.                                                                               |
 | 5    | Delete `packages/canvas`. `pnpm comments` becomes `pinup comments`.                                                                                                          |
