@@ -8,6 +8,8 @@ name: release
 on:
   push:
     branches: [main]
+  # By hand too: GitHub runs nothing for the push that creates main.
+  workflow_dispatch:
 
 permissions:
   contents: write
