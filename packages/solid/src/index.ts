@@ -1,7 +1,7 @@
 // Solid boards: `export default defineBoard({ title, artboards: [{ id, render: () => <Button /> }] })`.
 import {
   type ArtboardContext,
-  type BoardDefinition,
+  type BoardInput,
   defineBoardFor,
   type Renderer,
 } from '@zvirb/pinup-core'
@@ -44,5 +44,5 @@ export const solidRenderer: Renderer<JSX.Element> = {
   },
 }
 
-export const defineBoard = (definition: BoardDefinition<JSX.Element>) =>
+export const defineBoard = (definition: BoardInput<JSX.Element>) =>
   defineBoardFor(solidRenderer)(definition)

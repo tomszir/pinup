@@ -82,9 +82,50 @@ export interface Board<Node = unknown> extends BoardDefinition<Node> {
   renderer: Renderer<Node>
 }
 
+/**
+ * What a board file passes to `defineBoard`. The short form shares one `render` across a device
+ * per artboard: `defineBoard({ title: 'Hero', render: () => <Hero /> })` is the hero on desktop and
+ * mobile. `artboards` lists them by hand, each one's `render` defaulting to the board's.
+ */
+export interface BoardInput<Node = unknown> extends Omit<BoardDefinition<Node>, 'artboards'> {
+  /** Shared by every artboard that has no `render` of its own. */
+  render?: ArtboardDefinition<Node>['render']
+  /** One artboard per named device, when `artboards` isn't given. Default desktop and mobile. */
+  devices?: string[]
+  artboards?: (Omit<ArtboardDefinition<Node>, 'render'> & {
+    render?: ArtboardDefinition<Node>['render']
+  })[]
+}
+
+export const DEFAULT_BOARD_DEVICES = ['desktop', 'mobile']
+
+/** One artboard per device: `{ id: 'mobile', title: 'Mobile', device: 'mobile' }`. */
+export const deviceArtboards = (devices: string[] = DEFAULT_BOARD_DEVICES) =>
+  devices.map((device) => ({
+    id: device,
+    title: `${device.charAt(0).toUpperCase()}${device.slice(1)}`,
+    device,
+  }))
+
 /** For adapters: `export const defineBoard = defineBoardFor(renderer)`. */
 export function defineBoardFor<Node>(renderer: Renderer<Node>) {
-  return (definition: BoardDefinition<Node>): Board<Node> => ({ ...definition, renderer })
+  return (input: BoardInput<Node>): Board<Node> => {
+    const { render, devices, artboards, ...definition } = input
+    const list: NonNullable<typeof artboards> = artboards ?? deviceArtboards(devices)
+    return {
+      ...definition,
+      renderer,
+      artboards: list.map((artboard) => {
+        const own = artboard.render ?? render
+        if (own === undefined) {
+          throw new Error(
+            `Artboard "${artboard.id}" of board "${definition.title}" has no render, and the board has none to share.`,
+          )
+        }
+        return { ...artboard, render: own }
+      }),
+    }
+  }
 }
 
 export function isBoard(value: unknown): value is Board {

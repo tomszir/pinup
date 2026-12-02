@@ -39,10 +39,17 @@ export function findConfig(from = process.cwd()): string | undefined {
   }
 }
 
+// Node's own import(), even when this file runs inside a bundler's module runner (Astro loads
+// astro.config, and so the integration, through Vite's): the config is loaded by Node, which
+// strips its types, and never by a runner that may already be closed.
+const nativeImport = new Function('specifier', 'return import(specifier)') as (
+  specifier: string,
+) => Promise<unknown>
+
 async function importDefault<T>(path: string, fresh: boolean): Promise<T | undefined> {
   const url = pathToFileURL(path)
   if (fresh) url.searchParams.set('t', String(Date.now()))
-  return ((await import(url.href)) as { default?: T }).default
+  return ((await nativeImport(url.href)) as { default?: T }).default
 }
 
 /** The committed config with the local one over it. `agent: false` locally turns agents off. */

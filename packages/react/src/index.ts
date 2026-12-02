@@ -3,7 +3,7 @@
 // (from @vitejs/plugin-react) keeps working: component edits update in place.
 import {
   type ArtboardContext,
-  type BoardDefinition,
+  type BoardInput,
   defineBoardFor,
   type Renderer,
 } from '@zvirb/pinup-core'
@@ -59,5 +59,5 @@ export const reactRenderer: Renderer<ReactNode> = {
   },
 }
 
-export const defineBoard = (definition: BoardDefinition<ReactNode>) =>
+export const defineBoard = (definition: BoardInput<ReactNode>) =>
   defineBoardFor(reactRenderer)(definition)
