@@ -1,6 +1,6 @@
 {
   "name": "@zvirb/pinup-astro",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pinup for Astro: boards of .astro components, rendered by astro dev itself.",
   "keywords": [
     "pinup",
