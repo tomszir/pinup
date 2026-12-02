@@ -38,6 +38,10 @@ pinup agents >> AGENTS.md  # the review loop and design rules, for agents
 pinup doctor               # which agent CLIs can run here
 ```
 
+The config is ESM. Where the root package.json isn't `"type": "module"`, `pinup init` writes
+`pinup.config.mts` instead, which Node always reads as ESM (and `pinup.local.mts` works the same
+way).
+
 Then add a `*.pinup.tsx` board next to a component (see the README), and `pinup check` to the
 project's check script.
 

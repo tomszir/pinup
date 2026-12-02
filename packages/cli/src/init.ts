@@ -1,6 +1,9 @@
 // `pinup init`: a starter pinup.config.ts, design/tokens.json (the Pinup token contract, ready to
 // make your own) and design/comments.json at the monorepo root, and the .gitignore lines for what
 // stays on one machine: agents' copies (.pinup/) and each person's pinup.local.ts.
+//
+// The config is ESM. Node reads a .ts file as ESM only under `"type": "module"`, so anywhere else
+// it's written as pinup.config.mts, which Node always reads as ESM.
 import {
   appendFileSync,
   copyFileSync,
@@ -25,11 +28,13 @@ const TEMPLATES: Record<string, { imports: string; plugins: string }> = {
 }
 
 export function init(framework = 'react', cwd = process.cwd()): number {
-  const path = resolve(cwd, 'pinup.config.ts')
-  if (existsSync(path)) {
-    console.error('pinup.config.ts already exists.')
+  const existing = CONFIG_NAMES.find((name) => existsSync(resolve(cwd, name)))
+  if (existing !== undefined) {
+    console.error(`${existing} already exists.`)
     return 1
   }
+  const name = isModule(cwd) ? 'pinup.config.ts' : 'pinup.config.mts'
+  const path = resolve(cwd, name)
   if (framework === 'astro') {
     console.log(
       "Astro: add `pinup(config)` from '@zvirb/pinup-astro' to your site's astro.config integrations.",
@@ -69,9 +74,21 @@ export default defineConfig({
   if (!existsSync(tokens)) copyFileSync(STARTER, tokens)
   ignore(cwd, ['.pinup/', 'pinup.local.*'])
   console.log(
-    'Wrote pinup.config.ts, design/tokens.json and design/comments.json.\nNext: `pinup tokens`, then `pinup agents >> AGENTS.md`.',
+    `Wrote ${name}, design/tokens.json and design/comments.json.\nNext: \`pinup tokens\`, then \`pinup agents >> AGENTS.md\`.`,
   )
   return 0
+}
+
+const CONFIG_NAMES = ['pinup.config.ts', 'pinup.config.mts', 'pinup.config.js', 'pinup.config.mjs']
+
+/** Whether the package.json here makes .ts files ESM. */
+function isModule(cwd: string): boolean {
+  try {
+    const pkg = JSON.parse(readFileSync(resolve(cwd, 'package.json'), 'utf8')) as { type?: string }
+    return pkg.type === 'module'
+  } catch {
+    return false
+  }
 }
 
 function ignore(cwd: string, lines: string[]) {
