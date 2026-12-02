@@ -1,12 +1,28 @@
 // `pinup agents`: the review loop and the design rules, as one section to paste into AGENTS.md
-// or CLAUDE.md.
+// or CLAUDE.md. Pinup's design rules are written for its token contract (`tokens` in the config);
+// a project with a design system of its own gets the review loop and the UI rules only.
+import { globSync } from 'node:fs'
+import { boardGlobs, themeSelector } from '@zvirb/pinup-core'
 import type { Loaded } from './config.ts'
 import { rules } from './rules.ts'
 
-export function agents({ config }: Loaded): string {
+/** The extension the project's boards already use: `.pinup.ts` for Astro, `.pinup.tsx` for React. */
+function boardExtension({ config, root }: Loaded): string {
+  const counts = new Map<string, number>()
+  for (const file of globSync(boardGlobs(config), { cwd: root })) {
+    const ext = /\.pinup\.\w+$/.exec(file)?.[0]
+    if (ext !== undefined) counts.set(ext, (counts.get(ext) ?? 0) + 1)
+  }
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '.pinup.tsx'
+}
+
+export function agents(loaded: Loaded): string {
+  const { config } = loaded
   const ui = config.boundary.ui.map((dir) => `\`${dir}\``).join(', ')
   const file = config.comments ?? 'design/comments.json'
   const tokens = config.tokens
+  const dark = config.themes.find((t) => /dark/i.test(t.id)) ?? config.themes.at(-1)
+  const theme = dark === undefined ? '[data-theme="dark"]' : themeSelector(dark)
   const tokenRule =
     tokens === undefined
       ? ''
@@ -41,10 +57,14 @@ Never resolve a comment without saying what changed. Never delete comments.
 - Every component root sets \`data-ui="<Name>"\`; screens use \`data-ui="Screen:<Name>"\`.
 - Lay out with \`@container\`, never width \`@media\` queries: artboards are containers.
 - Heights use \`var(--pinup-vh, 100svh)\`, never bare \`vh\`.
-- Scope theme tokens to the theme attributes (\`[data-theme="dark"]\`), never only \`:root\`.
-- A new component gets a \`<name>.pinup.tsx\` board next to it, showing each variant and state.
-${tokenRule}${locales}
+- Scope theme tokens to the theme attributes (\`${theme}\`), never only \`:root\`.
+- A new component gets a \`<name>${boardExtension(loaded)}\` board next to it, showing each variant and state.
+${tokenRule}${locales}${
+  tokens === undefined
+    ? ''
+    : `
 ${rules()
   .replace(/^# Design rules/m, '## Design rules')
   .replace(/^## (\d)/gm, '### $1')}`
+}`
 }
