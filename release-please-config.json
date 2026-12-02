@@ -82,8 +82,7 @@
           "path": "packages/astro/package.json",
           "jsonpath": "$.version"
         }
-      ],
-      "release-as": "0.1.0"
+      ]
     }
   }
 }
