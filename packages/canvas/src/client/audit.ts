@@ -5,11 +5,13 @@
 //   contrast  every text run against the background it really sits on (ancestors' backgrounds,
 //             composited, opacity included): 4.5:1, or 3:1 for large text (24px, or 18.66px bold)
 //   size      no text under 12px
-//   target    controls at least 24×24 (WCAG 2.5.8); links inside running text are exempt
+//   target    controls at least 24×24 (WCAG 2.5.8); links inside running text are exempt, and so
+//             is a small target with room around it (the spacing exception, ./target.ts)
 //   clipped   text cut off by its box: the usual sign of a long translation
 //   measure   paragraphs wider than ~80 characters per line
 //   name      buttons and links with no accessible name; images with no alt
 import { ratio } from '@zvirb/pinup-tokens'
+import { type Box, tooSmall } from './target.ts'
 
 export type Kind = 'contrast' | 'size' | 'target' | 'clipped' | 'measure' | 'name' | 'image'
 
@@ -210,6 +212,7 @@ export function auditRoot(root: HTMLElement, wrap: HTMLElement): Issue[] {
     }
   }
 
+  const targets: HTMLElement[] = []
   for (const element of root.querySelectorAll(CONTROL)) {
     if (!visible(element) || !(element instanceof HTMLElement)) continue
     const name =
@@ -246,17 +249,31 @@ export function auditRoot(root: HTMLElement, wrap: HTMLElement): Issue[] {
       (element.parentElement?.textContent?.trim().length ?? 0) >
         (element.textContent?.trim().length ?? 0)
     if (inline) continue
-    const width = element.offsetWidth
-    const height = element.offsetHeight
-    if (width < MIN_TARGET || height < MIN_TARGET) {
-      add(
-        'target',
-        'error',
-        element,
-        `${width}×${height} target; fingers and shaky hands need ${MIN_TARGET}×${MIN_TARGET} at least (44 is better). Pad the hit area, not the icon.`,
-      )
-    }
+    targets.push(element)
   }
+
+  // Artboard pixels, whatever the zoom: the boxes are scaled back by the root's own scale.
+  const frame = root.getBoundingClientRect()
+  const scale = root.offsetWidth === 0 ? 1 : frame.width / root.offsetWidth
+  const boxes: Box[] = targets.map((element) => {
+    const r = element.getBoundingClientRect()
+    return {
+      x: (r.left - frame.left) / scale,
+      y: (r.top - frame.top) / scale,
+      width: r.width / scale,
+      height: r.height / scale,
+    }
+  })
+  tooSmall(boxes, MIN_TARGET).forEach((fails, i) => {
+    const element = targets[i]
+    if (!fails || element === undefined) return
+    add(
+      'target',
+      'error',
+      element,
+      `${element.offsetWidth}×${element.offsetHeight} target, too close to the next one; fingers and shaky hands need ${MIN_TARGET}×${MIN_TARGET} at least (44 is better), or room around it. Pad the hit area, not the icon.`,
+    )
+  })
 
   for (const image of root.querySelectorAll('img:not([alt])')) {
     if (visible(image))
