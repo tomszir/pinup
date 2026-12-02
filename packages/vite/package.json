@@ -1,6 +1,6 @@
 {
   "name": "@zvirb/pinup-vite",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pinup in your app's own Vite dev server: the canvas at /__pinup/, next to the app.",
   "keywords": [
     "pinup",

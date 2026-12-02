@@ -1,6 +1,6 @@
 {
   "name": "@zvirb/pinup-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The pinup command: the canvas, review comments for agents, design-system checks and project setup.",
   "keywords": [
     "pinup",
