@@ -4,7 +4,7 @@
 //   boundary   no UI file imports a forbidden specifier (apps, routers, data layers) or reaches
 //              outside its own package by relative path
 //   boards     board files live in a UI package, never in an app
-//   container  no `@media (min-width|max-width)` in UI styles: artboards are containers
+//   container  with `containerQueries: true`, no `@media (min-width|max-width)` in UI styles
 //   data-ui    every `<name>/<name>.<ext>` component names itself so comments can find it: sets
 //              `data-ui`, or hands its name to a shell (`<Section ui="Team">`)
 //   tokens     tokens.json meets the contract: every role, every contrast pairing, the type floor;
@@ -136,7 +136,7 @@ export function check({ config, root }: Loaded): Problem[] {
       }
 
       if (
-        boundary.containerQueries !== false &&
+        boundary.containerQueries === true &&
         (isStyle || /\.(astro|vue|svelte|[jt]sx)$/.test(path))
       ) {
         for (const match of text.matchAll(/@media[^{]*\b(?:min|max)-width/g)) {

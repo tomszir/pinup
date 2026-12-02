@@ -16,7 +16,7 @@ const run = () =>
     config: {
       name: 'test',
       themes: [{ id: 'light', label: 'Light', attributes: {} }],
-      boundary: { ui: ['packages/ui/src'], forbid: ['react-router*'] },
+      boundary: { ui: ['packages/ui/src'], forbid: ['react-router*'], containerQueries: true },
     },
   })
 

@@ -28,6 +28,9 @@ answers on the thread. The board updates as it saves.
 
 - **The real components:** boards mount your components straight from the UI package, through
   their own framework, with no iframes and no copies. What's on the canvas is what the app imports.
+- **Your CSS as it is:** each artboard reads the page's CSS the way a page would. `body` and
+  `:root` rules land on the artboard, width media queries and `vw` / `vh` follow its size, and
+  none of it reaches the canvas around it. No iframes, and no rewrite of your styles.
 - **Comments an agent can act on:** each one records the board file, the artboard, the `data-ui`
   component chain down to the element, its text, the theme and the language. That's enough to find
   the code without seeing the canvas.

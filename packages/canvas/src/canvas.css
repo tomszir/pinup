@@ -1,17 +1,23 @@
 /* The live canvas's own few styles; everything you see is @zvirb/pinup-chrome. All of it sits inside
    `@scope (.pu-app) to ([data-pinup-root])`: it never reaches inside an artboard. */
 
-/* An artboard's root: a fresh start, like a new page, whatever the chrome around it inherits.
-   Zero specificity, so a theme rule like `[data-mode="dark"] { background: ... }` wins. */
-:where(.pu-app [data-pinup-root]) {
-  all: initial;
+/* An artboard's root: a fresh start, like a new page, whatever the chrome around it inherits. In
+   the lowest layer, so the app's own rules for it (its `body` and `:root`, its theme attributes;
+   ./client/styles.ts) win, as they would on a page. */
+@layer pinup-reset {
+  :where(.pu-app [data-pinup-root]) {
+    all: initial;
+    display: block;
+    min-height: var(--pinup-vh);
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+/* What makes it an artboard, which no app rule should undo. */
+.pu-app [data-pinup-root] {
   position: relative;
-  display: block;
   contain: layout paint;
   container: pinup / inline-size;
-  min-height: var(--pinup-vh);
-  background: Canvas;
-  color: CanvasText;
 }
 :where(.pu-app [data-pinup-root] > [data-pinup-content]) {
   display: contents;

@@ -3,9 +3,12 @@
 // re-renders the board in place, and editing a component hot-reloads through its framework's HMR.
 import '@zvirb/pinup-chrome/styles.css'
 import '../canvas.css'
+import { config } from 'virtual:pinup'
 import { render } from 'solid-js/web'
 import { load } from './api.ts'
 import { App } from './app.tsx'
+import { adaptStyles } from './styles.ts'
 
+if (config.adaptCss) adaptStyles()
 render(() => <App />, document.body)
 void load()
