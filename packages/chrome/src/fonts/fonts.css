@@ -1,0 +1,17 @@
+/* Geist and Geist Mono (Vercel, SIL OFL 1.1: ./OFL.txt), variable, self-hosted. Named for Pinup so
+   a project's own Geist never swaps in, and only the chrome uses them: artboards start from
+   `all: initial`. */
+@font-face {
+  font-family: "Pinup Geist";
+  src: url("./Geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pinup Geist Mono";
+  src: url("./GeistMono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

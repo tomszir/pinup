@@ -36,8 +36,13 @@ export interface TokensConfig {
 }
 
 export interface PinupConfig {
-  /** Shown in the canvas toolbar. */
+  /** Shown in the canvas toolbar, and the tab's title. */
   name: string
+  /**
+   * The project's mark, next to `name` in the toolbar and as the tab's icon: an image file relative
+   * to the project root (SVG, PNG, ...), or a URL. Square reads best. Default: Pinup's pin.
+   */
+  logo?: string
   /** Globs (relative to the project root) for board files. Default: every `*.pinup.*` under `ui`. */
   boards?: string[]
   /** Modules imported once before any board: global CSS, fonts, token sheets. */
@@ -86,6 +91,8 @@ export const DEFAULT_DEVICES: Record<string, Device> = {
 /** What the canvas page gets. */
 export interface ClientConfig {
   name: string
+  /** `config.logo`, as a URL the page can load (the plugin resolves a file through Vite). */
+  logo?: string | undefined
   themes: Theme[]
   defaultTheme: string
   devices: Record<string, Device>
@@ -101,6 +108,7 @@ export function clientConfig(config: PinupConfig): ClientConfig {
   if (first === undefined) throw new Error('pinup.config: `themes` needs at least one theme')
   return {
     name: config.name,
+    logo: config.logo,
     themes: config.themes,
     defaultTheme: config.defaultTheme ?? first.id,
     devices: { ...DEFAULT_DEVICES, ...config.devices },

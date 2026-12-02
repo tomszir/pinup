@@ -1,6 +1,6 @@
 import Check from 'lucide-solid/icons/check'
 import CircleCheck from 'lucide-solid/icons/circle-check'
-import MapPin from 'lucide-solid/icons/map-pin'
+import MessageSquarePlus from 'lucide-solid/icons/message-square-plus'
 import X from 'lucide-solid/icons/x'
 import { For, Show } from 'solid-js'
 import { Button } from '../button/button.tsx'
@@ -108,7 +108,7 @@ export function Readability(props: {
             issue.pinned ? (
               <Check stroke-width={2} aria-hidden="true" />
             ) : (
-              <MapPin stroke-width={2} aria-hidden="true" />
+              <MessageSquarePlus stroke-width={2} aria-hidden="true" />
             )
           }
           onClick={() => props.onPin?.(issue.key)}

@@ -162,6 +162,14 @@ export function App() {
   createEffect(() => {
     document.title = `${config().name} · Pinup`
   })
+  // The project's logo is the tab's icon too; without one, the page's own Pinup icon stays.
+  createEffect(() => {
+    const logo = config().logo
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (logo === undefined || link === null) return
+    link.removeAttribute('type')
+    link.href = logo
+  })
   createEffect(
     on(
       [live.view, live.language],
@@ -192,6 +200,7 @@ export function App() {
           toolbar={
             <Toolbar
               name={config().name}
+              logo={config().logo}
               themes={[
                 ...config().themes.map((t) => ({
                   id: t.id,

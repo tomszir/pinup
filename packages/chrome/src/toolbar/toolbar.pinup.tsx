@@ -19,6 +19,11 @@ const base: ToolbarProps = {
 
 const pad = { padding: 'var(--pu-space-5)' }
 
+/** A project's own mark, as `logo` in pinup.config. */
+const logo = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#f97316"/><path d="M6 11.5c2.5 0 4-1.5 4-5 1.5 2 4 3 4 6a4 4 0 0 1-8 0" fill="#fff"/></svg>',
+)}`
+
 export default defineBoard({
   title: 'Toolbar',
   group: 'Navigation',
@@ -61,6 +66,17 @@ export default defineBoard({
       render: () => (
         <div style={pad}>
           <Toolbar {...base} branch={undefined} languages={[]} people={[]} open={0} />
+        </div>
+      ),
+    },
+    {
+      id: 'logo',
+      title: "With the project's logo",
+      note: 'logo in pinup.config: an image file in the project, or a URL',
+      width: 1180,
+      render: () => (
+        <div style={pad}>
+          <Toolbar {...base} logo={logo} />
         </div>
       ),
     },

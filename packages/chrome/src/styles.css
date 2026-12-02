@@ -8,6 +8,7 @@
    The chrome is themed by `data-pu-theme`, not `data-theme`, so a project's own theme styles
    never reach it; and its base styles stop at every artboard root but their own, so they never
    reach a project's screens either. */
+@import "./fonts/fonts.css";
 @import "./tokens.css";
 
 @scope ([data-pu-theme]) to ([data-pinup-root]:not(:scope)) {
