@@ -1,0 +1,41 @@
+# Releases: release-please keeps a release PR open from the Conventional Commits on main (the next
+# version and the changelog). Merging it tags vX.Y.Z, makes the GitHub release, and this job
+# publishes every package at that version to npm, with provenance.
+#
+# Needs the NPM_TOKEN secret: an npm granular token that can publish @zvirb packages.
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - if: ${{ steps.release.outputs.release_created }}
+        uses: actions/checkout@v4
+      - if: ${{ steps.release.outputs.release_created }}
+        uses: jdx/mise-action@v2
+      - if: ${{ steps.release.outputs.release_created }}
+        run: pnpm install --frozen-lockfile
+      - if: ${{ steps.release.outputs.release_created }}
+        run: pnpm check
+      - if: ${{ steps.release.outputs.release_created }}
+        name: Publish to npm
+        run: |
+          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
+          pnpm -r --filter './packages/*' --filter '!@zvirb/pinup-chrome' publish --access public --provenance --no-git-checks
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

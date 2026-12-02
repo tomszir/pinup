@@ -1,0 +1,36 @@
+.minimap {
+  position: relative;
+  overflow: hidden;
+  width: 220px;
+  height: 140px;
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-md);
+}
+/* Group names only: anything smaller than a caption is a shape, not text. */
+.group {
+  position: absolute;
+  overflow: hidden;
+  padding: 0 var(--pu-space-1);
+  border-radius: var(--pu-radius-sm);
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-caption);
+  white-space: nowrap;
+}
+.pin {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--pu-radius-full);
+  background: var(--pu-color-accent);
+  translate: -50% -50%;
+}
+.view {
+  position: absolute;
+  border: 1.5px solid var(--pu-color-accent);
+  border-radius: var(--pu-radius-sm);
+}
+.view {
+  pointer-events: none;
+}

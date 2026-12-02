@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "c1",
+      "status": "open",
+      "createdAt": "2026-12-02T09:12:00.000Z",
+      "body": "The like count gets lost next to the text. Can it read as something you can press?",
+      "anchor": {
+        "board": "feed-screen",
+        "artboard": "desktop",
+        "source": "packages/ui/src/feed-screen/feed-screen.pinup.tsx",
+        "x": 527,
+        "y": 181,
+        "component": ["Screen:Feed", "PostCard"],
+        "element": "div.chirp-post__main > footer",
+        "text": "♥ 48",
+        "theme": "light",
+        "locale": "en"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "agent": "Agent 1 · Claude",
+          "body": "Made the like count a pill button with the accent tint and a hover fill, in post-card.css. Checked at 3:1 against the card in both themes.",
+          "at": "2026-12-02T09:14:00.000Z"
+        },
+        {
+          "author": "reviewer",
+          "body": "Better. Slightly less padding on mobile?",
+          "at": "2026-12-02T09:16:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "status": "open",
+      "createdAt": "2026-12-02T09:20:00.000Z",
+      "body": "On the narrow card the name wraps under the avatar. Keep them on one line.",
+      "anchor": {
+        "board": "post-card",
+        "artboard": "narrow",
+        "source": "packages/ui/src/post-card/post-card.pinup.tsx",
+        "x": 90,
+        "y": 24,
+        "component": ["PostCard"],
+        "element": "div.chirp-post__main > header",
+        "text": "Ines Kalniņa @ines · 3h ago",
+        "theme": "light",
+        "locale": "en"
+      },
+      "replies": []
+    },
+    {
+      "id": "c3",
+      "status": "resolved",
+      "createdAt": "2026-12-02T08:40:00.000Z",
+      "body": "Ghost button is too faint in dark.",
+      "anchor": {
+        "board": "button",
+        "artboard": "variants",
+        "source": "packages/ui/src/button/button.pinup.tsx",
+        "x": 200,
+        "y": 40,
+        "component": ["Button"],
+        "element": "button",
+        "text": "Cancel",
+        "theme": "dark",
+        "locale": "en"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "agent": "Agent 2 · Codex",
+          "body": "Gave the ghost variant the control-edge border, 3:1 on every surface.",
+          "at": "2026-12-02T08:45:00.000Z"
+        }
+      ]
+    }
+  ]
+}

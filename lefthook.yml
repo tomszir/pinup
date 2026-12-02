@@ -1,0 +1,12 @@
+# Git hooks (`mise run setup` installs them): Biome on what's staged, and the commit message format.
+pre-commit:
+  jobs:
+    - name: biome
+      glob: "*.{js,cjs,mjs,ts,tsx,json,jsonc,css,astro}"
+      run: pnpm biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: conventional commit, no AI attribution
+      run: node scripts/check-commit-msg.ts {1}

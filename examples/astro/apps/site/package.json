@@ -1,0 +1,16 @@
+{
+  "name": "@example-astro/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@astro-example/ui": "workspace:*",
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "@zvirb/pinup-astro": "workspace:*"
+  }
+}

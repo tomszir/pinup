@@ -1,0 +1,30 @@
+/* Chirp's base styles. Every value is a token from design/tokens.json, built to ./tokens.css by
+   `pinup tokens`, scoped to the theme attribute so the canvas can show both themes at once. */
+@import "./tokens.css";
+
+[data-theme] {
+  background: var(--chirp-color-bg);
+  color: var(--chirp-color-ink);
+  font: var(--chirp-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+[data-theme] *,
+[data-theme] *::before,
+[data-theme] *::after {
+  box-sizing: border-box;
+}
+:where([data-theme]) :focus-visible {
+  outline: 2px solid var(--chirp-color-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme] * {
+    transition-duration: 0s;
+  }
+}

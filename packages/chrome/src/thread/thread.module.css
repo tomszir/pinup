@@ -1,0 +1,161 @@
+.thread {
+  display: grid;
+  gap: var(--pu-space-3);
+  width: 320px;
+  padding: var(--pu-space-3);
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-lg);
+}
+.head {
+  display: flex;
+  gap: var(--pu-space-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.where {
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-caption);
+}
+.where strong {
+  color: var(--pu-color-ink);
+  font-weight: var(--pu-type-label-weight);
+}
+.where {
+  flex: 1;
+}
+.status {
+  flex: none;
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-caption);
+  font-weight: var(--pu-type-label-weight);
+}
+.thread[data-state="review"] .status {
+  color: var(--pu-color-agent-ink);
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pu-space-1);
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-caption);
+}
+.meta > span {
+  display: inline-flex;
+  gap: var(--pu-space-1);
+  align-items: center;
+  padding: 0 var(--pu-space-2);
+  border-radius: var(--pu-radius-full);
+  background: var(--pu-color-surface-2);
+}
+.meta > [data-kind="branch"] {
+  font-family: var(--pu-font-family-mono);
+}
+.meta > [data-kind="agent"] {
+  background: var(--pu-color-agent-tint);
+  color: var(--pu-color-agent-ink);
+}
+.message {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--pu-space-2);
+}
+/* An agent's reply sits in a tint, inset from the thread's padding. */
+.message[data-agent] {
+  margin: 0 calc(-1 * var(--pu-space-1));
+  padding: var(--pu-space-2);
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-agent-tint);
+}
+.who {
+  display: flex;
+  gap: var(--pu-space-2);
+  align-items: baseline;
+  font: var(--pu-font-label);
+}
+.who time {
+  color: var(--pu-color-ink-3);
+  font: var(--pu-font-caption);
+}
+.commit {
+  padding: 0 var(--pu-space-1);
+  border-radius: var(--pu-radius-sm);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-agent-ink);
+  font: var(--pu-font-caption);
+  font-family: var(--pu-font-family-mono);
+}
+.body {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+/* Under the last message, lined up with its text: they answer it. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pu-space-1);
+  margin-top: calc(-1 * var(--pu-space-1));
+  padding-inline-start: calc(24px + var(--pu-space-2));
+}
+.close {
+  flex: none;
+  align-self: start;
+  margin: calc(-1 * var(--pu-space-1)) calc(-1 * var(--pu-space-1)) 0 0;
+}
+.thread[data-state="working"] .status,
+.thread[data-state="queued"] .status {
+  color: var(--pu-color-agent-ink);
+}
+/* The agent's progress, live: in its tint, like its replies, newest step last. */
+.work {
+  display: grid;
+  gap: var(--pu-space-2);
+  margin: 0 calc(-1 * var(--pu-space-1));
+  padding: var(--pu-space-2) var(--pu-space-3);
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-agent-tint);
+}
+.work-head {
+  display: flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  min-height: var(--pu-size-control-sm);
+  color: var(--pu-color-agent-ink);
+  font: var(--pu-font-label);
+}
+.spinner {
+  flex: none;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+.stop {
+  margin-inline-start: auto;
+}
+.steps {
+  display: grid;
+  gap: var(--pu-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-caption);
+}
+.steps li {
+  overflow-wrap: anywhere;
+}
+.steps li:last-child {
+  color: var(--pu-color-ink);
+}
+.steps code {
+  font-family: var(--pu-font-family-mono);
+}

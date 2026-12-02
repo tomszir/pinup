@@ -1,0 +1,22 @@
+/* Drawn in artboard pixels; the label counter-scales so it reads at any zoom. */
+.highlight {
+  position: absolute;
+  border-radius: var(--pu-radius-sm);
+  outline: calc(2px / var(--pc-zoom, 1)) solid var(--pu-color-accent);
+  background: color-mix(in srgb, var(--pu-color-accent) 7%, transparent);
+  pointer-events: none;
+}
+.label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0 var(--pu-space-1);
+  border-radius: var(--pu-radius-sm) var(--pu-radius-sm) 0 0;
+  background: var(--pu-color-accent);
+  color: var(--pu-color-on-accent);
+  font: var(--pu-font-caption);
+  font-weight: var(--pu-type-label-weight);
+  white-space: nowrap;
+  transform: scale(calc(1 / var(--pc-zoom, 1)));
+  transform-origin: 0 100%;
+}

@@ -1,0 +1,24 @@
+.composer {
+  display: grid;
+  gap: var(--pu-space-2);
+  width: 320px;
+  padding: var(--pu-space-3);
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-lg);
+}
+.head {
+  display: flex;
+  gap: var(--pu-space-2);
+  align-items: start;
+  justify-content: space-between;
+}
+.where {
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-caption);
+  overflow-wrap: anywhere;
+}
+.close {
+  flex: none;
+  margin: calc(-1 * var(--pu-space-1)) calc(-1 * var(--pu-space-1)) 0 0;
+}

@@ -1,0 +1,55 @@
+{
+  "name": "@zvirb/pinup-react-native",
+  "version": "0.1.0",
+  "description": "Pinup boards for React Native components, rendered through react-native-web.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomszir/pinup.git",
+    "directory": "packages/react-native"
+  },
+  "homepage": "https://github.com/tomszir/pinup#readme",
+  "bugs": "https://github.com/tomszir/pinup/issues",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./vite": "./src/vite.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./vite": {
+        "types": "./dist/vite.d.ts",
+        "default": "./dist/vite.js"
+      }
+    }
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@zvirb/pinup-core": "workspace:*",
+    "@zvirb/pinup-react": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18",
+    "react-native-web": ">=0.19",
+    "vite": ">=7"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}

@@ -1,0 +1,21 @@
+.icon-button {
+  display: inline-grid;
+  flex: none;
+  width: var(--pu-size-control-sm);
+  height: var(--pu-size-control-sm);
+  place-items: center;
+  border-radius: var(--pu-radius-md);
+  color: var(--pu-color-ink-2);
+}
+.icon-button[data-size="md"] {
+  width: var(--pu-size-control);
+  height: var(--pu-size-control);
+}
+.icon-button:hover {
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink);
+}
+.icon-button > svg {
+  width: 16px;
+  height: 16px;
+}

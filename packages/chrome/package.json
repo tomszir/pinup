@@ -1,0 +1,22 @@
+{
+  "name": "@zvirb/pinup-chrome",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Pinup canvas's own interface, as Solid components. Designed on Pinup itself.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "@kobalte/core": "0.13.14",
+    "@zvirb/pinup-solid": "workspace:*",
+    "lucide-solid": "1.74.0"
+  },
+  "peerDependencies": {
+    "solid-js": ">=1.9"
+  },
+  "devDependencies": {
+    "solid-js": "1.9.20"
+  }
+}

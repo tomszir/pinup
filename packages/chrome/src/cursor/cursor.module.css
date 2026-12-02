@@ -1,0 +1,29 @@
+.cursor {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.label {
+  margin-top: var(--pu-space-3);
+  padding: 2px var(--pu-space-2);
+  border-radius: var(--pu-radius-full);
+  background: var(--pc-person);
+  color: var(--pu-color-on-person);
+  font: var(--pu-font-caption);
+  font-weight: var(--pu-type-label-weight);
+  white-space: nowrap;
+}
+.cursor[data-kind="agent"] .label {
+  color: var(--pu-color-on-agent);
+}
+.label em {
+  font-style: normal;
+  font-weight: var(--pu-type-caption-weight);
+}
+.arrow {
+  flex: none;
+  fill: var(--pc-person);
+  stroke: var(--pu-color-surface);
+}

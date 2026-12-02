@@ -1,0 +1,46 @@
+{
+  "name": "@zvirb/pinup-solid",
+  "version": "0.1.0",
+  "description": "Pinup boards for Solid components.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomszir/pinup.git",
+    "directory": "packages/solid"
+  },
+  "homepage": "https://github.com/tomszir/pinup#readme",
+  "bugs": "https://github.com/tomszir/pinup/issues",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@zvirb/pinup-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "solid-js": ">=1.8"
+  },
+  "devDependencies": {
+    "solid-js": "1.9.20"
+  }
+}

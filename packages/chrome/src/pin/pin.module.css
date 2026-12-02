@@ -1,0 +1,92 @@
+[data-ui="Pin"] {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+/* A speech-bubble pin: three round corners, the fourth points at the spot. */
+.head {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  min-width: var(--pu-size-control-sm);
+  height: var(--pu-size-control-sm);
+  padding: 0 var(--pu-space-2);
+  place-items: center;
+  border: 2px solid var(--pu-color-surface);
+  border-radius: var(--pu-radius-full) var(--pu-radius-full) var(--pu-radius-full)
+    var(--pu-radius-sm);
+  background: var(--pu-color-accent);
+  box-shadow: var(--pu-shadow-sm);
+  color: var(--pu-color-on-accent);
+  font: var(--pu-font-caption);
+  font-weight: var(--pu-type-label-weight);
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="Pin"][data-state="agent"] .head {
+  background: var(--pu-color-agent);
+  color: var(--pu-color-on-agent);
+}
+[data-ui="Pin"][data-state="queued"] .head {
+  border-style: dashed;
+  border-color: var(--pu-color-agent);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-agent-ink);
+}
+/* Working: the agent's colour, and a ring that keeps going out while it does. */
+[data-ui="Pin"][data-state="working"] .head {
+  background: var(--pu-color-agent);
+  color: var(--pu-color-on-agent);
+}
+[data-ui="Pin"][data-state="working"] .head::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--pu-color-agent);
+  border-radius: inherit;
+  animation: working 1.4s var(--pu-motion-easing-standard) infinite;
+  pointer-events: none;
+}
+@keyframes working {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="Pin"][data-state="working"] .head::after {
+    animation: none;
+    inset: -5px;
+    opacity: 0.5;
+  }
+}
+[data-ui="Pin"][data-state="review"] .head {
+  border-color: var(--pu-color-agent);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-agent-ink);
+}
+[data-ui="Pin"][data-state="resolved"] .head {
+  border-color: var(--pu-color-line-strong);
+  background: var(--pu-color-surface-2);
+  box-shadow: none;
+  color: var(--pu-color-ink-2);
+}
+[data-ui="Pin"][data-state="draft"] .head {
+  border-style: dashed;
+  border-color: var(--pu-color-accent);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-accent-ink);
+}
+[data-ui="Pin"][data-active] .head {
+  outline: 2px solid var(--pu-color-focus);
+  outline-offset: 2px;
+}

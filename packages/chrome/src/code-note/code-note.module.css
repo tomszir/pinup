@@ -1,0 +1,20 @@
+.code {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-md);
+}
+.code figcaption {
+  padding: var(--pu-space-2) var(--pu-space-3);
+  border-bottom: 1px solid var(--pu-color-line);
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-label);
+}
+.code pre {
+  margin: 0;
+  padding: var(--pu-space-3);
+  color: var(--pu-color-ink);
+  font: var(--pu-type-caption-size) / 1.6 var(--pu-font-family-mono);
+  white-space: pre;
+}

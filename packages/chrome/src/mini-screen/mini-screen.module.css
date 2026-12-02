@@ -1,0 +1,105 @@
+.mini {
+  --pc-mini-ink: var(--pu-color-mock-fill);
+  --pc-mini-ink-2: var(--pu-color-line);
+  --pc-mini-accent: var(--pu-color-mock-brand);
+  height: 100%;
+  overflow: hidden;
+  background: var(--pu-color-surface);
+}
+.desktop {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  height: 100%;
+}
+.nav {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px;
+  border-right: 1px solid var(--pc-mini-ink-2);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  border-bottom: 1px solid var(--pc-mini-ink-2);
+}
+.logo {
+  width: 34px;
+  height: 8px;
+  border-radius: var(--pu-radius-sm);
+  background: var(--pc-mini-accent);
+}
+.cta {
+  width: 44px;
+  height: 14px;
+  border-radius: var(--pu-radius-full);
+  background: var(--pc-mini-accent);
+}
+.post {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid var(--pc-mini-ink-2);
+}
+.avatar {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--pu-radius-full);
+  background: var(--pc-mini-ink);
+}
+.lines {
+  display: grid;
+  gap: 4px;
+}
+.lines > span {
+  height: 5px;
+  border-radius: var(--pu-radius-full);
+  background: var(--pc-mini-ink);
+}
+.detail {
+  display: grid;
+  gap: 8px;
+  padding: 8px 0 0;
+}
+.detail > .title,
+.detail > .lines {
+  margin: 0 8px;
+}
+.title {
+  width: 70%;
+  height: 10px;
+  border-radius: var(--pu-radius-sm);
+  background: var(--pu-color-line-strong);
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+}
+.art {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--pu-radius-full);
+  background: var(--pc-mini-ink-2);
+}
+.mini[data-kind="empty-b"] .art {
+  width: 100%;
+  height: 90px;
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-mock-fill);
+}
+.mini[data-kind="empty-c"] .empty {
+  justify-items: stretch;
+  padding-top: 16px;
+}
+.mini[data-kind="empty-c"] .art {
+  width: auto;
+  height: 46px;
+  border: 1px dashed var(--pc-mini-ink);
+  border-radius: var(--pu-radius-md);
+  background: none;
+}

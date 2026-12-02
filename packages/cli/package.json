@@ -1,0 +1,55 @@
+{
+  "name": "@zvirb/pinup-cli",
+  "version": "0.1.0",
+  "description": "The pinup command: the canvas, review comments for agents, design-system checks and project setup.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomszir/pinup.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/tomszir/pinup#readme",
+  "bugs": "https://github.com/tomszir/pinup/issues",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "pinup": "./src/bin.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "design-rules.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "bin": {
+      "pinup": "./dist/bin.js"
+    }
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@zvirb/pinup-canvas": "workspace:*",
+    "@zvirb/pinup-core": "workspace:*",
+    "@zvirb/pinup-tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "vite": ">=7"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}

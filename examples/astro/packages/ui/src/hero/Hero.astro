@@ -1,0 +1,36 @@
+---
+import Button from '../button/Button.astro'
+
+interface Props {
+  title: string
+  lead: string
+}
+const { title, lead } = Astro.props
+---
+
+<section data-ui="Hero" class="hero">
+  <h1>{title}</h1>
+  <p>{lead}</p>
+  <Button>Book a call</Button>
+</section>
+
+<style>
+  .hero {
+    container-type: inline-size;
+    padding: 48px 24px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: 32px;
+    line-height: 1.1;
+  }
+  p {
+    max-width: 40ch;
+    margin: 0 0 24px;
+  }
+  @container (min-width: 900px) {
+    h1 {
+      font-size: 64px;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+.field {
+  display: grid;
+  gap: var(--pu-space-2);
+}
+.input {
+  width: 100%;
+  min-height: var(--pu-size-control-lg);
+  padding: var(--pu-space-2) var(--pu-space-3);
+  border: 1px solid var(--pu-color-line-strong);
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-ink);
+  font: var(--pu-font-body);
+  resize: vertical;
+}
+.input::placeholder {
+  color: var(--pu-color-ink-3);
+}
+.input:focus-visible {
+  outline: 2px solid var(--pu-color-focus);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+.error {
+  margin: 0;
+  color: var(--pu-color-danger-ink);
+  font: var(--pu-font-caption);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

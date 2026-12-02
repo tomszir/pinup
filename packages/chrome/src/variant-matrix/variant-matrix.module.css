@@ -1,0 +1,60 @@
+.matrix {
+  display: grid;
+  grid-template-columns: 152px repeat(var(--pc-cols), 120px);
+  padding: var(--pu-space-1);
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-md);
+}
+.matrix > span {
+  display: grid;
+  min-height: 64px;
+  place-items: center;
+  border-bottom: 1px dashed var(--pu-color-line);
+}
+.corner,
+.col,
+.row {
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-caption);
+  font-family: var(--pu-font-family-mono);
+}
+.matrix > .corner,
+.matrix > .col {
+  min-height: var(--pu-size-control-lg);
+}
+.row {
+  justify-items: start;
+  padding-left: var(--pu-space-3);
+}
+/* A stand-in for the project's own button: the matrix is what matters, not its look. */
+.sample {
+  display: inline-flex;
+  align-items: center;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-accent);
+  color: var(--pu-color-on-accent);
+  font: var(--pu-font-label);
+}
+.sample[data-variant="quiet"] {
+  border-color: var(--pu-color-line-strong);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-ink);
+}
+.sample[data-variant="danger"] {
+  background: var(--pu-color-danger);
+  color: var(--pu-color-on-danger);
+}
+.sample[data-state="hover"] {
+  box-shadow: 0 0 0 3px var(--pu-color-accent-tint);
+}
+/* Disabled keeps its text readable: it loses the fill, not the contrast. */
+.sample[data-state="disabled"],
+.sample[data-state="loading"] {
+  border-color: var(--pu-color-line-strong);
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink-3);
+}

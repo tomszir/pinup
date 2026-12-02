@@ -1,0 +1,110 @@
+/* The live canvas's own few styles; everything you see is @zvirb/pinup-chrome. All of it sits inside
+   `@scope (.pu-app) to ([data-pinup-root])`: it never reaches inside an artboard. */
+
+/* An artboard's root: a fresh start, like a new page, whatever the chrome around it inherits.
+   Zero specificity, so a theme rule like `[data-mode="dark"] { background: ... }` wins. */
+:where(.pu-app [data-pinup-root]) {
+  all: initial;
+  position: relative;
+  display: block;
+  contain: layout paint;
+  container: pinup / inline-size;
+  min-height: var(--pinup-vh);
+  background: Canvas;
+  color: CanvasText;
+}
+:where(.pu-app [data-pinup-root] > [data-pinup-content]) {
+  display: contents;
+}
+:where(.pu-app [data-pinup-portal]) {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 0;
+  overflow: visible;
+}
+
+body:has(> .pu-app) {
+  margin: 0;
+  overflow: hidden;
+}
+
+@scope (.pu-app) to ([data-pinup-root]) {
+  :scope {
+    position: fixed;
+    inset: 0;
+  }
+  .pu-viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .pu-viewport[data-panning] {
+    cursor: grab;
+  }
+  .pu-viewport[data-panning] .pu-world {
+    pointer-events: none;
+  }
+  /* Board text is read zoomed out: titles and labels are drawn larger than in a panel. */
+  .pu-world {
+    --pc-board-scale: 1.6;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--pu-space-16) * 2);
+    transform-origin: 0 0;
+  }
+  .pu-group {
+    display: grid;
+    gap: var(--pu-space-16);
+  }
+  /* Pins and popovers are drawn in screen pixels, wherever they are on the board. */
+  .pu-anchor {
+    z-index: 1;
+    transform: scale(calc(1 / var(--pc-zoom, 1)));
+    transform-origin: 0 0;
+  }
+  .pu-anchor[data-open] {
+    z-index: 2;
+  }
+  .pu-popover {
+    position: absolute;
+    top: var(--pu-space-2);
+    left: 0;
+  }
+  .pu-audit-box {
+    position: absolute;
+    border-radius: var(--pu-radius-sm);
+    outline: calc(2px / var(--pc-zoom, 1)) solid var(--pu-color-danger);
+    pointer-events: none;
+  }
+  .pu-audit-box[data-level="warn"] {
+    outline-style: dashed;
+    outline-color: var(--pu-color-warning-ink);
+  }
+  /* A worker's proposal: the agent's colour round the frame, so it never passes for the real one. */
+  [data-layer][data-branch] {
+    box-shadow:
+      0 0 0 calc(2px / var(--pc-zoom, 1)) var(--pu-color-agent),
+      var(--pu-shadow-sm);
+  }
+  :scope[data-commenting] [data-layer] {
+    box-shadow: 0 0 0 calc(2px / var(--pc-zoom, 1)) var(--pu-color-accent);
+  }
+  :scope[data-commenting] [data-pinup-root],
+  :scope[data-commenting] [data-pinup-root] * {
+    /* biome-ignore lint/complexity/noImportantStyles: components set their own cursors, comment mode must win */
+    cursor: crosshair !important;
+  }
+  .pu-error {
+    margin: 0;
+    padding: var(--pu-space-4);
+    color: var(--pu-color-danger-ink);
+    font: var(--pu-font-caption);
+    font-family: var(--pu-font-family-mono);
+    white-space: pre-wrap;
+  }
+}

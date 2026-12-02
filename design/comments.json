@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "c1",
+      "status": "resolved",
+      "createdAt": "2026-12-02T13:54:15.565Z",
+      "body": "Ask for another goes off the canvas feed. \"Pick\" button text is not vertically centered.",
+      "anchor": {
+        "board": "exploration",
+        "artboard": "voting",
+        "source": "packages/chrome/src/exploration/exploration.pinup.tsx",
+        "x": 663,
+        "y": 487,
+        "component": [
+          "Exploration"
+        ],
+        "element": "div.pc-explore__options",
+        "text": "Option A390 × 844Quiet: an illustration and one line.PickOption B390 × 844Warm: ",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "Options now wrap instead of running off the board, and the board is 840 wide so all four fit in one row. Pick is a real button (inline-flex, centred, hover state), as is Ask for another; its + is lucide Plus, not a text glyph.",
+          "at": "2026-12-02T13:56:23.616Z"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "status": "resolved",
+      "createdAt": "2026-12-02T13:58:07.251Z",
+      "body": "This could be improved, the buttons don't match the design system.",
+      "anchor": {
+        "board": "readability",
+        "artboard": "failing",
+        "source": "packages/chrome/src/readability/readability.pinup.tsx",
+        "x": 346,
+        "y": 406,
+        "component": [
+          "Readability"
+        ],
+        "element": "div.pc-checks__scroll > section.pc-checks__group:nth-of-type(2) > ul > li.pc-checks__item",
+        "text": "Line lengthpost/desktop · Light · enAbout 104 characters a line. Cap reading tex",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "Buttons now come from one shared Button (primary, secondary, quiet, danger; md 32px and sm 24px; radius-md; disabled by tokens, not opacity) and IconButton for close. Readability's Pin and close, Thread actions and close, Composer close, Field send and Exploration Pick all use them. New board: Basics / Buttons.",
+          "at": "2026-12-02T14:03:13.117Z"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:00:05.707Z",
+      "body": "Replacing dots with actual icons",
+      "anchor": {
+        "board": "shell",
+        "artboard": "commenting",
+        "source": "packages/chrome/src/shell/shell.pinup.tsx",
+        "x": 924,
+        "y": 31,
+        "component": [
+          "Screen:Canvas",
+          "Toolbar"
+        ],
+        "element": "button.pc-toolbar__checks:nth-of-type(1)",
+        "text": "2 failing",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "The Checks button's dot is now an icon: lucide CircleCheck (green) when passing, CircleExclamationPoint (danger) when failing, so pass and fail differ by shape, not only colour. Live toolbar and every board use it.",
+          "at": "2026-12-02T14:04:12.620Z"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:06:04.291Z",
+      "body": "This could be improved.",
+      "anchor": {
+        "board": "readability",
+        "artboard": "tokens",
+        "source": "packages/chrome/src/readability/readability.pinup.tsx",
+        "x": 330,
+        "y": 141,
+        "component": [
+          "Readability"
+        ],
+        "element": "div.pc-checks__scroll > section.pc-checks__group > ul > li.pc-checks__item",
+        "text": "dark: ink-3 on surface-2 is 3.9:1 (text needs 4.5:1)",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "tokens.json problems now come as data (both colours, ratio, minimum, what the pair is for) from @zvirb/pinup-tokens validate. Each shows as a swatch of the real pair, the token names, and the ratio against what it needs; anything that isn't a pairing stays a plain line.",
+          "at": "2026-12-02T14:48:21.323Z"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:06:17.969Z",
+      "body": "Could get a better empty view",
+      "anchor": {
+        "board": "readability",
+        "artboard": "passing",
+        "source": "packages/chrome/src/readability/readability.pinup.tsx",
+        "x": 167,
+        "y": 117,
+        "component": [
+          "Readability"
+        ],
+        "element": "div.pc-checks__scroll > p.pc-checks__empty",
+        "text": "Every artboard passes: contrast, text size, targets, clipping, names.",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "All clear: a success badge, a heading, how many artboards, themes and languages were checked (counted from the live run), and the list of rules that passed.",
+          "at": "2026-12-02T14:48:21.699Z"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:06:35.928Z",
+      "body": "Non-stable buttons, it grows when pinned and shrinks the left content",
+      "anchor": {
+        "board": "readability",
+        "artboard": "failing",
+        "source": "packages/chrome/src/readability/readability.pinup.tsx",
+        "x": 280,
+        "y": 190,
+        "component": [
+          "Readability"
+        ],
+        "element": "div.pc-checks__scroll > section.pc-checks__group:nth-of-type(1) > ul > li.pc-checks__item:nth-of-type(1)",
+        "text": "Contrastfeed/desktop · Dark · enLike count is 3.1:1 on surface-2 (needs 4.5:1). ",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "The pin column has a fixed width and Pin/Pinned fill it, so pinning never reflows the row. Pinned shows a check icon instead of the map pin.",
+          "at": "2026-12-02T14:48:22.043Z"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:06:59.789Z",
+      "body": "The files could become links that open your editor, ordered better? An icon for a file?",
+      "anchor": {
+        "board": "shell",
+        "artboard": "overview",
+        "source": "packages/chrome/src/shell/shell.pinup.tsx",
+        "x": 629,
+        "y": 200,
+        "component": [
+          "Screen:Canvas",
+          "BoardSection"
+        ],
+        "element": "header.pc-board__head > p.pc-board__note",
+        "text": "Home timeline. One component, two devices: the layout switches by container widt",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "BoardSection: title, then the file, then the note. The file has a file-code icon and, with onSource, is a button that opens it in your editor through Vite's /__open-in-editor (the live canvas wires it).",
+          "at": "2026-12-02T14:48:22.387Z"
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:07:33.032Z",
+      "body": "Implement a design system dependency for solid for dropdowns etc",
+      "anchor": {
+        "board": "shell",
+        "artboard": "checks",
+        "source": "packages/chrome/src/shell/shell.pinup.tsx",
+        "x": 360,
+        "y": 35,
+        "component": [
+          "Screen:Canvas",
+          "Toolbar"
+        ],
+        "element": "fieldset.pc-toolbar__segmented > button.pc-toolbar__segment:nth-of-type(3)",
+        "text": "All themes",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "Added @kobalte/core 0.13.14 (the last release for Solid 1). Theme is now Kobalte's SegmentedControl (radios, arrow keys, sliding indicator), language is Kobalte's Select (listbox, typeahead, lang per option, check on the current one).",
+          "at": "2026-12-02T14:48:22.728Z"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:14:44.078Z",
+      "body": "The gray hover doesn't read good on the blue accented background.",
+      "anchor": {
+        "board": "shell",
+        "artboard": "overview",
+        "source": "packages/chrome/src/shell/shell.pinup.tsx",
+        "x": 101,
+        "y": 181,
+        "component": [
+          "Screen:Canvas",
+          "Outline"
+        ],
+        "element": "section.pc-outline__group:nth-of-type(1) > div.pc-outline__entry:nth-of-type(1) > ul.pc-outline__artboards > li:nth-of-type(1) > button",
+        "text": "Desktop",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "Inside the active entry, hover deepens the accent tint (accent mixed in) and turns the text accent-ink, instead of the gray surface-2.",
+          "at": "2026-12-02T14:48:23.056Z"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:15:34.178Z",
+      "body": "The buttons feels out of place, just randomly on the left beside the reply button? Creating button groups, clean one row? Adding small butons under the comment for approve, then ask again is the reply button instead",
+      "anchor": {
+        "board": "shell",
+        "artboard": "commenting",
+        "source": "packages/chrome/src/shell/shell.pinup.tsx",
+        "x": 567,
+        "y": 744,
+        "component": [
+          "Screen:Canvas",
+          "BoardSection",
+          "BoardRow",
+          "Artboard",
+          "Thread",
+          "Button"
+        ],
+        "element": "",
+        "text": "Approve",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "Actions are one row of small buttons under the last message, lined up with its text. In the review state the reply's send button is 'Ask again' (placeholder 'What still needs changing…'), so the mock has just Approve above it.",
+          "at": "2026-12-02T14:48:23.389Z"
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:54:01.670Z",
+      "body": "This is still too dense, the left-element shrinks because of the pin buttons.",
+      "anchor": {
+        "board": "readability",
+        "artboard": "failing",
+        "source": "packages/chrome/src/readability/readability.pinup.tsx",
+        "x": 258,
+        "y": 380,
+        "component": [
+          "Readability"
+        ],
+        "element": "div.pc-readability__scroll > section.pc-readability__group:nth-of-type(2) > ul > li.pc-readability__item",
+        "text": "Line lengthpost/desktop · Light · enAbout 104 characters a line. Cap reading tex",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "Pin no longer takes its own column. It now sits over the row's top-right corner. Only the kind and where lines leave room for it, and the message runs underneath at the full row width, about 90px more than before. Pin and Pinned still take the same space, so pinning doesn't reflow the row.",
+          "at": "2026-12-02T15:01:35.550Z"
+        },
+        {
+          "author": "reviewer",
+          "body": "It overlaps it too much, hard to read.",
+          "at": "2026-12-02T15:24:31.935Z"
+        },
+        {
+          "author": "agent",
+          "body": "Pin no longer covers any text. It sits only on the kind line, which is now exactly as tall as the button (24px), so the two line up side by side. The where line and the message start below it and run the full row width. Each row gets about 6px taller, and Pin and Pinned still take the same space.",
+          "at": "2026-12-02T15:25:24.759Z"
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "status": "resolved",
+      "createdAt": "2026-12-02T14:54:40.550Z",
+      "body": "Maybe add an option for \"make new variant\"?",
+      "anchor": {
+        "board": "composer",
+        "artboard": "default",
+        "source": "packages/chrome/src/composer/composer.pinup.tsx",
+        "x": 188,
+        "y": 162,
+        "component": [
+          "Composer",
+          "Field"
+        ],
+        "element": "",
+        "text": "Comment",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "I haven't changed anything yet because this needs a decision first. To make it a real option, each comment would have to record whether you want a fix or a new variant. That changes the comments file format, which is a contract: it would need a version bump to 2, a migration, and new agent instructions saying a variant means adding an artboard next to the original. Until then, writing 'make a new variant' in the comment already works. Should I add a 'Fix' / 'New variant' toggle to the Composer with that format change? And should a new variant be an extra artboard on the same board, or a new prop state of the component?",
+          "at": "2026-12-02T15:01:49.569Z"
+        },
+        {
+          "author": "reviewer",
+          "body": "I think it should get a place on the board itself, close to the same element which needs variants. Once a variant is picked, the old ones are gone.",
+          "at": "2026-12-02T15:25:28.915Z"
+        },
+        {
+          "author": "agent",
+          "body": "Got it: variants go on the board right next to the element, and once you pick one the others are deleted. I haven't changed anything yet because this is bigger than a Composer tweak. The plan: (1) add a 'Fix' / 'New variant' toggle to the Composer; (2) comments file format v2 records the choice, with a migration from v1; (3) the agent instructions say a variant means adding option artboards beside the original on the same board; (4) the canvas shows them as a pick-one group, reusing the existing Exploration component from the 'Making variants' boards; (5) picking one makes it the original and removes the rest. Shall I go ahead?",
+          "at": "2026-12-02T15:25:43.961Z"
+        }
+      ]
+    }
+  ]
+}

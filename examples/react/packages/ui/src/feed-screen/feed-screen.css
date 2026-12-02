@@ -1,0 +1,60 @@
+/* Laid out by container, not by window: the screen's root is the container, so the same CSS
+   works on a 390px artboard and in a real browser. */
+.chirp-feed {
+  container-type: inline-size;
+  min-height: var(--pinup-vh, 100svh);
+}
+.chirp-feed__nav {
+  display: flex;
+  gap: var(--chirp-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--chirp-space-3) var(--chirp-space-4);
+  border-bottom: 1px solid var(--chirp-color-line);
+}
+.chirp-feed__logo {
+  color: var(--chirp-color-accent-ink);
+  font: var(--chirp-font-title);
+  letter-spacing: var(--chirp-type-title-tracking);
+}
+.chirp-feed__title {
+  margin: 0;
+  padding: var(--chirp-space-4);
+  font: var(--chirp-font-title);
+  letter-spacing: var(--chirp-type-title-tracking);
+}
+.chirp-feed__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--chirp-space-3);
+  padding: var(--chirp-space-8) var(--chirp-space-4);
+}
+.chirp-feed__empty h2 {
+  margin: 0;
+  font: var(--chirp-font-heading);
+  text-wrap: balance;
+}
+.chirp-feed__empty p {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--chirp-color-ink-2);
+}
+@container (min-width: 800px) {
+  .chirp-feed__layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 600px);
+    justify-content: center;
+  }
+  .chirp-feed__nav {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--chirp-space-4);
+    padding: var(--chirp-space-6);
+    border-right: 1px solid var(--chirp-color-line);
+    border-bottom: 0;
+  }
+  .chirp-feed__list {
+    border-right: 1px solid var(--chirp-color-line);
+  }
+}

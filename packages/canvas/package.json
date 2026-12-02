@@ -1,0 +1,62 @@
+{
+  "name": "@zvirb/pinup-canvas",
+  "version": "0.1.0",
+  "description": "Pinup's canvas: the board page, its comment layer, and the Vite plugin that serves them.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomszir/pinup.git",
+    "directory": "packages/canvas"
+  },
+  "homepage": "https://github.com/tomszir/pinup#readme",
+  "bugs": "https://github.com/tomszir/pinup/issues",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    "./vite": "./src/vite.ts",
+    "./server": "./src/server.ts",
+    "./agents": "./src/agents.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/client"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./vite": {
+        "types": "./dist/vite.d.ts",
+        "default": "./dist/vite.js"
+      },
+      "./server": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "./agents": {
+        "types": "./dist/agents.d.ts",
+        "default": "./dist/agents.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "prepack": "vite build && node ../../scripts/build-package.ts --keep"
+  },
+  "dependencies": {
+    "@zvirb/pinup-core": "workspace:*",
+    "@zvirb/pinup-tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "vite": ">=7"
+  },
+  "devDependencies": {
+    "@zvirb/pinup-chrome": "workspace:*",
+    "solid-js": "1.9.20",
+    "vite": "8.3.8",
+    "vite-plugin-solid": "2.11.17"
+  }
+}

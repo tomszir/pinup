@@ -1,0 +1,44 @@
+{
+  "name": "pinup-monorepo",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomszir/pinup.git"
+  },
+  "homepage": "https://github.com/tomszir/pinup#readme",
+  "bugs": "https://github.com/tomszir/pinup/issues",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "node packages/chrome/css-types.ts --check && pnpm build && biome check . && tsc --noEmit -p . && tsc --noEmit -p packages/chrome && tsc --noEmit -p packages/canvas && vitest run && pinup check && pnpm -r --if-present check",
+    "test": "vitest run",
+    "fmt": "biome check --write .",
+    "dev:react": "pnpm build && pnpm --filter example-react pinup dev",
+    "dev:solid": "pnpm build && pnpm --filter example-solid pinup dev",
+    "dev:react-native": "pnpm build && pnpm --filter example-react-native pinup dev",
+    "dev:astro": "pnpm build && pnpm --filter @example-astro/site dev",
+    "build": "pnpm --filter @zvirb/pinup-canvas build",
+    "design": "PINUP_CHROME=source pinup dev",
+    "tokens": "pinup tokens && pnpm --filter example-react pinup tokens",
+    "rules": "pinup rules",
+    "screenshots": "pnpm build && node scripts/screenshots.ts",
+    "pack": "rm -rf .pack && pnpm -r --filter './packages/*' --filter '!@zvirb/pinup-chrome' exec pnpm pack --pack-destination ../../.pack"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "^26.6.11",
+    "@zvirb/pinup-canvas": "workspace:*",
+    "@zvirb/pinup-cli": "workspace:*",
+    "@zvirb/pinup-core": "workspace:*",
+    "playwright-core": "1.65.1",
+    "solid-js": "1.9.20",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vite-plugin-solid": "2.11.17",
+    "vitest": "5.1.2"
+  }
+}

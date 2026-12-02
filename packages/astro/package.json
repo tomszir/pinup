@@ -1,0 +1,60 @@
+{
+  "name": "@zvirb/pinup-astro",
+  "version": "0.1.0",
+  "description": "Pinup for Astro: boards of .astro components, rendered by astro dev itself.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomszir/pinup.git",
+    "directory": "packages/astro"
+  },
+  "homepage": "https://github.com/tomszir/pinup#readme",
+  "bugs": "https://github.com/tomszir/pinup/issues",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "astro-integration"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./integration": "./src/integration.ts",
+    "./client": "./src/client.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./integration": {
+        "types": "./dist/integration.d.ts",
+        "default": "./dist/integration.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "default": "./dist/client.js"
+      }
+    }
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@zvirb/pinup-canvas": "workspace:*",
+    "@zvirb/pinup-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "astro": ">=5"
+  },
+  "devDependencies": {
+    "astro": "7.4.13"
+  }
+}

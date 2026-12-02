@@ -1,0 +1,16 @@
+[data-theme] {
+  --ink: #1a1a1a;
+  --bg: #ffffff;
+  --accent: #446b9e;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px / 1.4 ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+[data-theme="dark"] {
+  --ink: #eeeeee;
+  --bg: #161616;
+  --accent: #8fb4e8;
+}

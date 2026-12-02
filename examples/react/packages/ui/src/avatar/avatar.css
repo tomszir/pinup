@@ -1,0 +1,9 @@
+.chirp-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--chirp-radius-full);
+  background: var(--chirp-color-surface-2);
+  color: var(--chirp-color-ink-2);
+  font: var(--chirp-font-label);
+}

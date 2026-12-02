@@ -1,0 +1,52 @@
+{
+  "name": "@zvirb/pinup-vite",
+  "version": "0.1.0",
+  "description": "Pinup in your app's own Vite dev server: the canvas at /__pinup/, next to the app.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomszir/pinup.git",
+    "directory": "packages/vite"
+  },
+  "homepage": "https://github.com/tomszir/pinup#readme",
+  "bugs": "https://github.com/tomszir/pinup/issues",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "vite-plugin",
+    "design-review",
+    "canvas"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-package.ts"
+  },
+  "dependencies": {
+    "@zvirb/pinup-canvas": "workspace:*",
+    "@zvirb/pinup-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "vite": ">=7"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}

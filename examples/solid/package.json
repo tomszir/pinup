@@ -1,0 +1,17 @@
+{
+  "name": "example-solid",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pinup": "pinup",
+    "canvas": "pinup dev",
+    "check": "pinup check"
+  },
+  "devDependencies": {
+    "@zvirb/pinup-cli": "workspace:*",
+    "@zvirb/pinup-core": "workspace:*",
+    "solid-js": "1.9.20",
+    "vite": "8.3.8",
+    "vite-plugin-solid": "2.11.17"
+  }
+}

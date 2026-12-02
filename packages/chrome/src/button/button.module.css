@@ -1,0 +1,73 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  gap: var(--pu-space-2);
+  align-items: center;
+  justify-content: center;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--pu-radius-md);
+  font: var(--pu-font-label);
+  white-space: nowrap;
+}
+.button[data-size="sm"] {
+  gap: var(--pu-space-1);
+  height: var(--pu-size-control-sm);
+  padding: 0 var(--pu-space-2);
+}
+.button > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.button[data-kind="primary"] {
+  background: var(--pu-color-accent);
+  color: var(--pu-color-on-accent);
+}
+/* Hover only restyles a button in its resting state: never a disabled or pressed one, which keep
+   their own pairs (a hover there once put the accent behind ink-3, and gray behind on-accent). */
+.button[data-kind="primary"]:where(:hover:not(:disabled, [aria-pressed="true"])) {
+  background: color-mix(in oklab, var(--pu-color-accent) 88%, var(--pu-color-ink));
+}
+.button[data-kind="secondary"] {
+  border-color: var(--pu-color-line-strong);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-ink);
+}
+.button[data-kind="secondary"]:where(:hover:not(:disabled, [aria-pressed="true"])),
+.button[data-kind="quiet"]:where(:hover:not(:disabled, [aria-pressed="true"])) {
+  background: var(--pu-color-surface-2);
+}
+.button[data-kind="quiet"] {
+  background: none;
+  color: var(--pu-color-ink-2);
+}
+.button[data-kind="danger"] {
+  background: none;
+  color: var(--pu-color-danger-ink);
+}
+.button[data-kind="danger"]:where(:hover:not(:disabled, [aria-pressed="true"])) {
+  border-color: var(--pu-color-danger);
+}
+/* Pressed reads as chosen: the accent pair, whatever the kind. */
+.button[aria-pressed="true"] {
+  border-color: var(--pu-color-accent);
+  background: var(--pu-color-accent);
+  color: var(--pu-color-on-accent);
+}
+.button[aria-pressed="true"]:where(:hover:not(:disabled)) {
+  background: color-mix(in oklab, var(--pu-color-accent) 88%, var(--pu-color-ink));
+}
+/* Not dimmed: it changes to tokens that still read. */
+.button:disabled {
+  border-color: transparent;
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink-3);
+  cursor: default;
+}
+.button[aria-pressed="true"]:disabled {
+  border-color: var(--pu-color-accent);
+  background: var(--pu-color-accent-tint);
+  color: var(--pu-color-accent-ink);
+}

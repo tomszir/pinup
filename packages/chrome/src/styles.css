@@ -1,0 +1,68 @@
+/* Pinup's chrome, Quiet. Every value is a token from ../tokens.json (built to ./tokens.css by
+   `pinup tokens`): colours by role, a 4px space grid, four radii, six type roles.
+
+   Radius rule: islands (toolbar, panels, popovers) are radius-lg; what sits in them (buttons,
+   rows, inputs) is radius-md, inset by space-1, so the corners stay concentric (12 = 8 + 4).
+   Chips and badges are radius-sm or full. Nothing else.
+
+   The chrome is themed by `data-pu-theme`, not `data-theme`, so a project's own theme styles
+   never reach it; and its base styles stop at every artboard root but their own, so they never
+   reach a project's screens either. */
+@import "./tokens.css";
+
+@scope ([data-pu-theme]) to ([data-pinup-root]:not(:scope)) {
+  /* Board units and zoom: 1 on a board; the live canvas sets both on its world. */
+  :scope {
+    --pc-zoom: 1;
+    --pc-board-scale: 1;
+    font: var(--pu-font-body);
+    letter-spacing: var(--pu-type-body-tracking);
+    color: var(--pu-color-ink);
+    background: var(--pu-color-bg);
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+  :scope[data-pu-theme="light"] {
+    color-scheme: light;
+  }
+  :scope[data-pu-theme="dark"] {
+    color-scheme: dark;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  /* Resets at zero specificity, so any component class wins. */
+  :where(button, select, input, textarea) {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  :where(button) {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--pu-color-focus);
+    outline-offset: 2px;
+  }
+  :where(code, kbd) {
+    font-family: var(--pu-font-family-mono);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @scope ([data-pu-theme]) to ([data-pinup-root]:not(:scope)) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s;
+      animation-duration: 0s;
+    }
+  }
+}

@@ -1,0 +1,61 @@
+/* Quiet: floating islands on a dotted board, 12px from every edge. The board is the page. */
+.shell {
+  --pc-edge: var(--pu-space-3);
+  --pc-below-toolbar: calc(var(--pc-edge) * 2 + var(--pu-size-target));
+  position: relative;
+  height: var(--pinup-vh, 100svh);
+  overflow: hidden;
+  background-color: var(--pu-color-bg);
+  background-image: radial-gradient(var(--pu-color-board-dot) 1px, transparent 1px);
+  background-size: var(--pu-space-5) var(--pu-space-5);
+}
+.shell > * {
+  position: absolute;
+}
+.board {
+  inset: 0;
+}
+.toolbar {
+  top: var(--pc-edge);
+  right: var(--pc-edge);
+  left: var(--pc-edge);
+}
+/* The side islands scroll inside themselves, and leave the minimap's corner free. */
+.left,
+.right {
+  top: var(--pc-below-toolbar);
+  bottom: var(--pc-edge);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.left > *,
+.right > * {
+  min-height: 0;
+  overflow: auto;
+  pointer-events: auto;
+}
+.left {
+  left: var(--pc-edge);
+  width: 264px;
+}
+.right {
+  right: var(--pc-edge);
+  bottom: calc(var(--pc-edge) * 2 + 140px);
+  width: 320px;
+}
+.minimap {
+  right: var(--pc-edge);
+  bottom: var(--pc-edge);
+}
+.shell[data-commenting] .board {
+  cursor: crosshair;
+}
+.scrim {
+  inset: 0;
+  display: grid;
+  justify-content: center;
+  align-content: start;
+  padding-top: 140px;
+  background: var(--pu-color-scrim);
+}

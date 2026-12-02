@@ -1,0 +1,20 @@
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--pu-color-surface);
+  border-radius: var(--pu-radius-full);
+  background: var(--pc-person, var(--pu-color-person-1));
+  color: var(--pu-color-on-person);
+  font-weight: var(--pu-type-label-weight);
+  line-height: 1;
+}
+/* The agent is a person-shaped square, not a sparkle: shape, not an icon, tells them apart. */
+.avatar[data-kind="agent"] {
+  border-radius: var(--pu-radius-sm);
+  background: var(--pu-color-agent);
+  color: var(--pu-color-on-agent);
+}
+.avatar[data-live] {
+  box-shadow: 0 0 0 2px var(--pc-person, var(--pu-color-agent));
+}

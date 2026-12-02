@@ -1,0 +1,77 @@
+/* Label text is in board units (`--pc-board-scale`): the live canvas is read zoomed out. */
+.artboard {
+  position: relative;
+  display: grid;
+  flex: none;
+  gap: calc(var(--pu-space-2) * var(--pc-board-scale, 1));
+  margin: 0;
+}
+.artboard[data-raised] {
+  z-index: 2;
+}
+.label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--pu-space-2) * var(--pc-board-scale, 1));
+  align-items: baseline;
+  min-width: 0;
+  color: var(--pu-color-ink-2);
+  font-weight: var(--pu-type-label-weight);
+  font-size: calc(var(--pu-type-label-size) * var(--pc-board-scale, 1));
+  line-height: 1.25;
+}
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* On the board's dots, not a surface: ink-2 is the lightest that reads on both. */
+.note,
+.size {
+  color: var(--pu-color-ink-2);
+  font-weight: var(--pu-type-caption-weight);
+  font-size: calc(var(--pu-type-caption-size) * var(--pc-board-scale, 1));
+}
+/* Its own line under the title and size, wrapping: a note is read, never cut off. */
+.note {
+  flex-basis: 100%;
+  order: 1;
+  line-height: 1.4;
+}
+.size {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.frame {
+  position: relative;
+  border-radius: var(--pu-radius-sm);
+  box-shadow:
+    0 0 0 1px var(--pu-color-line),
+    var(--pu-shadow-sm);
+}
+.frame > :first-child {
+  border-radius: inherit;
+}
+.artboard[data-selected] .frame {
+  outline: calc(2px * var(--pc-board-scale, 1)) solid var(--pu-color-accent);
+  outline-offset: calc(var(--pu-space-1) * var(--pc-board-scale, 1));
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.overlay > * {
+  position: absolute;
+  pointer-events: auto;
+}
+/* Not dimmed by opacity: that drops the text below 4.5:1. Muted ones lose the frame. */
+.artboard[data-status="muted"] .frame {
+  filter: grayscale(1);
+  box-shadow: none;
+}
+.artboard[data-status="picked"] .frame {
+  outline: 2px solid var(--pu-color-success);
+  outline-offset: var(--pu-space-1);
+}

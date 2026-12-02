@@ -1,0 +1,30 @@
+.chirp-post {
+  display: flex;
+  gap: var(--chirp-space-3);
+  padding: var(--chirp-space-4);
+  border-bottom: 1px solid var(--chirp-color-line);
+}
+.chirp-post__main {
+  display: grid;
+  gap: var(--chirp-space-2);
+  min-width: 0;
+}
+.chirp-post__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--chirp-space-2);
+  color: var(--chirp-color-ink-2);
+  font: var(--chirp-font-caption);
+}
+.chirp-post__head strong {
+  color: var(--chirp-color-ink);
+  font: var(--chirp-font-label);
+}
+.chirp-post__body {
+  max-width: 65ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+.chirp-post footer {
+  font-variant-numeric: tabular-nums;
+}

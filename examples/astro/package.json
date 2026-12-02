@@ -1,0 +1,13 @@
+{
+  "name": "example-astro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pinup": "pinup",
+    "check": "pinup check"
+  },
+  "devDependencies": {
+    "@zvirb/pinup-cli": "workspace:*",
+    "@zvirb/pinup-core": "workspace:*"
+  }
+}

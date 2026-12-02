@@ -1,0 +1,17 @@
+{
+  "name": "@solid-example/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@zvirb/pinup-solid": "workspace:*"
+  },
+  "peerDependencies": {
+    "solid-js": ">=1.9"
+  },
+  "devDependencies": {
+    "solid-js": "1.9.20"
+  }
+}

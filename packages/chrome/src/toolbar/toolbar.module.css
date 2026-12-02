@@ -1,0 +1,228 @@
+/* 44px tall: 4px inset + 36px controls + 4px. Controls are radius-md inside a radius-lg island. */
+.toolbar {
+  display: flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  height: var(--pu-size-target);
+  padding: var(--pu-space-1) var(--pu-space-1) var(--pu-space-1) var(--pu-space-3);
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-md);
+  white-space: nowrap;
+}
+.toolbar > * {
+  flex: none;
+}
+.brand {
+  display: inline-flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  font: var(--pu-font-heading);
+}
+.mark {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--pu-radius-sm);
+  background: var(--pu-color-accent);
+}
+.branch {
+  display: inline-flex;
+  gap: var(--pu-space-1);
+  align-items: center;
+  padding: 0 var(--pu-space-2);
+  border-radius: var(--pu-radius-full);
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-caption);
+  font-family: var(--pu-font-family-mono);
+}
+.sep {
+  width: 1px;
+  height: var(--pu-space-5);
+  margin: 0 var(--pu-space-1);
+  background: var(--pu-color-line);
+}
+/* Kobalte's SegmentedControl: radios underneath, so arrows move and one is always picked. */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  height: var(--pu-size-control);
+  padding: 2px;
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-surface-2);
+}
+.indicator {
+  position: absolute;
+  border-radius: calc(var(--pu-radius-md) - 2px);
+  background: var(--pu-color-surface);
+  box-shadow:
+    var(--pu-shadow-sm),
+    0 0 0 1px var(--pu-color-line);
+  transition:
+    transform var(--pu-motion-duration-base) var(--pu-motion-easing-standard),
+    width var(--pu-motion-duration-base) var(--pu-motion-easing-standard);
+}
+.segment {
+  position: relative;
+  display: inline-flex;
+}
+.segment-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--pu-space-3);
+  border-radius: calc(var(--pu-radius-md) - 2px);
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-label);
+  cursor: pointer;
+}
+.segment[data-checked] .segment-label {
+  color: var(--pu-color-ink);
+}
+.segment:not([data-checked]) .segment-label:hover {
+  color: var(--pu-color-ink);
+}
+.segment:has(:focus-visible) .segment-label {
+  outline: 2px solid var(--pu-color-focus);
+  outline-offset: -2px;
+}
+.select {
+  display: inline-flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-2) 0 var(--pu-space-3);
+  border-radius: var(--pu-radius-md);
+  color: var(--pu-color-ink);
+  font: var(--pu-font-label);
+}
+.select > svg,
+.chevron {
+  display: inline-flex;
+  color: var(--pu-color-ink-2);
+}
+.select[data-expanded],
+.select:hover,
+.icon:hover,
+.zoom-value:hover,
+.checks:hover {
+  background: var(--pu-color-surface-2);
+}
+/* The language menu: an island, so radius-lg round radius-md rows, inset space-1. */
+.menu {
+  min-width: calc(var(--pu-space-16) * 2.5);
+  padding: var(--pu-space-1);
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-md);
+  transform-origin: var(--kb-select-content-transform-origin);
+}
+.listbox {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.option {
+  display: flex;
+  gap: var(--pu-space-3);
+  align-items: center;
+  justify-content: space-between;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-2) 0 var(--pu-space-3);
+  border-radius: var(--pu-radius-md);
+  font: var(--pu-font-label);
+  cursor: pointer;
+  outline: none;
+}
+.option[data-highlighted] {
+  background: var(--pu-color-surface-2);
+}
+.option-check {
+  display: inline-flex;
+  color: var(--pu-color-accent-ink);
+}
+.spacer {
+  flex: 1;
+}
+.checks {
+  display: inline-flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-3);
+  border-radius: var(--pu-radius-md);
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-label);
+}
+/* The icon is a second cue, by shape as well as colour; the words say pass or fail. */
+.checks > svg {
+  flex: none;
+  color: var(--pu-color-success-ink);
+}
+.checks[data-failing] {
+  color: var(--pu-color-danger-ink);
+}
+.checks[data-failing] > svg {
+  color: inherit;
+}
+.checks[aria-pressed="true"] {
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink);
+}
+.zoom {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-label);
+  font-variant-numeric: tabular-nums;
+}
+.zoom-value {
+  min-width: 6ch;
+  height: var(--pu-size-control);
+  border-radius: var(--pu-radius-md);
+  text-align: center;
+}
+.icon[aria-pressed="true"] {
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink);
+}
+.icon {
+  display: inline-grid;
+  width: var(--pu-size-control);
+  height: var(--pu-size-control);
+  place-items: center;
+  border-radius: var(--pu-radius-md);
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-heading);
+}
+.presence {
+  display: inline-flex;
+  padding: 0 var(--pu-space-2);
+}
+.presence > * + * {
+  margin-left: calc(-1 * var(--pu-space-1));
+}
+.comment {
+  display: inline-flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-2) 0 var(--pu-space-3);
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-surface-2);
+  font: var(--pu-font-label);
+}
+.comment[aria-pressed="true"] {
+  background: var(--pu-color-accent);
+  color: var(--pu-color-on-accent);
+}
+.count {
+  min-width: 20px;
+  padding: 0 var(--pu-space-1);
+  border-radius: var(--pu-radius-full);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-ink);
+  font: var(--pu-font-caption);
+  font-weight: var(--pu-type-label-weight);
+  text-align: center;
+}

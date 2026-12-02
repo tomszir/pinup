@@ -1,0 +1,91 @@
+/* Board-scale text: on the dotted board, not a surface, so ink-2 is the lightest used. */
+.group-title {
+  margin: 0;
+}
+/* Pulled out by its padding, so the title text lines up with the boards under it. */
+.group-title button {
+  display: inline-flex;
+  gap: calc(var(--pu-space-3) * var(--pc-board-scale, 1));
+  align-items: center;
+  margin-inline-start: calc(var(--pu-space-4) * var(--pc-board-scale, 1) * -1);
+  padding: calc(var(--pu-space-2) * var(--pc-board-scale, 1))
+    calc(var(--pu-space-5) * var(--pc-board-scale, 1))
+    calc(var(--pu-space-2) * var(--pc-board-scale, 1))
+    calc(var(--pu-space-4) * var(--pc-board-scale, 1));
+  border-radius: var(--pu-radius-lg);
+  color: var(--pu-color-ink-2);
+  font-weight: var(--pu-type-display-weight);
+  font-size: calc(var(--pu-type-display-size) * var(--pc-board-scale, 1));
+  line-height: var(--pu-type-display-line);
+  letter-spacing: var(--pu-type-display-tracking);
+}
+.group-title button:hover {
+  background: var(--pu-color-surface-2);
+}
+.group-title svg {
+  width: 0.75em;
+  height: 0.75em;
+}
+.board {
+  display: grid;
+  gap: calc(var(--pu-space-4) * var(--pc-board-scale, 1));
+}
+/* Title, the file it lives in, then what it is for: read top to bottom, not squeezed on one line. */
+.head {
+  display: grid;
+  gap: calc(var(--pu-space-1) * var(--pc-board-scale, 1));
+  justify-items: start;
+}
+.head h3 {
+  margin: 0;
+  font-weight: var(--pu-type-title-weight);
+  font-size: calc(var(--pu-type-title-size) * var(--pc-board-scale, 1));
+  line-height: 1.25;
+  letter-spacing: var(--pu-type-title-tracking);
+}
+.note {
+  max-width: 65ch;
+  margin: 0;
+  line-height: 1.5;
+  color: var(--pu-color-ink-2);
+  font-size: calc(var(--pu-type-body-size) * var(--pc-board-scale, 1));
+}
+/* Pulled out by its padding like the group title, so the icon lines up with the title text. */
+.source {
+  display: inline-flex;
+  gap: calc(var(--pu-space-1) * var(--pc-board-scale, 1));
+  align-items: center;
+  min-height: calc(var(--pu-size-control-sm) * var(--pc-board-scale, 1));
+  margin-inline-start: calc(var(--pu-space-1) * var(--pc-board-scale, 1) * -1);
+  padding: 0 calc(var(--pu-space-1) * var(--pc-board-scale, 1));
+  border-radius: var(--pu-radius-sm);
+  color: var(--pu-color-ink-2);
+  font-size: calc(var(--pu-type-caption-size) * var(--pc-board-scale, 1));
+  line-height: 1.5;
+}
+.source code {
+  font-family: var(--pu-font-family-mono);
+}
+.source svg {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+button.source:hover {
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink);
+}
+.row {
+  display: grid;
+  gap: calc(var(--pu-space-2) * var(--pc-board-scale, 1));
+}
+.row-label {
+  color: var(--pu-color-ink-2);
+  font-weight: var(--pu-type-label-weight);
+  font-size: calc(var(--pu-type-label-size) * var(--pc-board-scale, 1));
+}
+.artboards {
+  display: flex;
+  gap: calc(var(--pu-space-8) * var(--pc-board-scale, 1));
+  align-items: flex-start;
+}
