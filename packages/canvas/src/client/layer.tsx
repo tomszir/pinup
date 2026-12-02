@@ -114,6 +114,7 @@ export function Layer(props: { layer: string }) {
         ? [{ worker, comment }]
         : []
     })
+  const behindPlayer = () => live.playing() !== null && !props.layer.endsWith('|play')
   const pending = () => {
     const d = live.draft()
     return d !== null && d.key === props.layer ? d : null
@@ -141,7 +142,8 @@ export function Layer(props: { layer: string }) {
         {(id) => (
           <Show when={byId(id)}>
             {(comment) => {
-              const open = () => live.openId() === id
+              // Played, the thread opens on the player only: one composer, one focus.
+              const open = () => live.openId() === id && !behindPlayer()
               return (
                 <At x={comment().anchor.x} y={comment().anchor.y} open={open()}>
                   <Pin

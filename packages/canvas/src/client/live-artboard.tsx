@@ -7,7 +7,7 @@ import { createSignal, onCleanup } from 'solid-js'
 import type { Where } from './anchor.ts'
 import { Layer, raised } from './layer.tsx'
 import { type LoadedBoard, mountPage, showError, size } from './mount.ts'
-import { layerKey } from './state.ts'
+import { layerKey, playing } from './state.ts'
 import { live } from './use.ts'
 import { frameAttributes } from './where.ts'
 
@@ -40,7 +40,7 @@ export function LiveArtboard(props: {
     theme: theme.id,
     ...(locale === undefined ? {} : { locale: locale.id }),
   }
-  const page = mountPage(loaded, artboard, theme, locale, dims, key, where, branch)
+  const page = mountPage(loaded, artboard, theme, locale, dims, key, where, { branch })
   if (failure !== undefined) showError(page.root, failure)
   onCleanup(page.dispose)
 
@@ -58,6 +58,15 @@ export function LiveArtboard(props: {
       raised={raised(key)}
       frame={{ ...frameAttributes(where, key, theme.label), 'data-branch': branch }}
       overlay={<Layer layer={key} />}
+      onPlay={() =>
+        playing.set({
+          board: loaded.id,
+          artboard: artboard.id,
+          theme: theme.id,
+          locale: locale?.id,
+          branch,
+        })
+      }
     >
       {page.root}
     </Artboard>

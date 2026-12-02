@@ -26,6 +26,24 @@
   white-space: nowrap;
 }
 /* On the board's dots, not a surface: ink-2 is the lightest that reads on both. */
+.play {
+  display: inline-grid;
+  flex: none;
+  align-self: center;
+  width: calc(var(--pu-size-control-sm) * var(--pc-board-scale, 1));
+  height: calc(var(--pu-size-control-sm) * var(--pc-board-scale, 1));
+  place-items: center;
+  border-radius: var(--pu-radius-full);
+  color: var(--pu-color-ink-2);
+}
+.play:hover {
+  background: var(--pu-color-accent);
+  color: var(--pu-color-on-accent);
+}
+.play > svg {
+  width: 55%;
+  height: 55%;
+}
 .note,
 .size {
   color: var(--pu-color-ink-2);

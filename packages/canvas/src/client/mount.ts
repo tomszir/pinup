@@ -1,7 +1,7 @@
 // One artboard's page: a board's render function mounted straight into the canvas by its framework
 // adapter. No iframe: the artboard root is a themed size container (`container: pinup`), the
 // containing block for `position: fixed`, and carries `--pinup-vh`. In comment mode a click inside
-// pins a comment instead of using the component.
+// pins a comment instead of using the component. Played (./play.tsx), links and anchors work.
 import type {
   ArtboardContext,
   ArtboardDefinition,
@@ -39,8 +39,17 @@ const typing = (target: EventTarget | null) =>
 
 export interface Page {
   root: HTMLElement
+  /** A new device size, without a remount: container queries and `--pinup-vh` follow. */
+  resize: (dims: Device) => void
   /** Unmounts the framework's render; safe to call before the mount has finished. */
   dispose: () => void
+}
+
+export interface MountOptions {
+  /** A worker's branch: its stylesheets apply only under this attribute (../branch-css.ts). */
+  branch?: string | undefined
+  /** Played: at 100%, links and in-page anchors work. On the board, nothing navigates. */
+  played?: boolean
 }
 
 /** The artboard root, its framework render mounted in it, and comment mode wired over it. */
@@ -52,8 +61,7 @@ export function mountPage(
   dims: Device,
   key: string,
   where: Where,
-  /** A worker's branch: its stylesheets apply only under this attribute (../branch-css.ts). */
-  branch?: string,
+  { branch, played = false }: MountOptions = {},
 ): Page {
   const root = document.createElement('div')
   root.dataset['pinupRoot'] = ''
@@ -65,8 +73,11 @@ export function mountPage(
     root.lang = locale.id
     root.dir = locale.dir ?? 'ltr'
   }
-  root.style.width = `${dims.width}px`
-  root.style.setProperty('--pinup-vh', `${dims.height}px`)
+  const resize = (next: Device) => {
+    root.style.width = `${next.width}px`
+    root.style.setProperty('--pinup-vh', `${next.height}px`)
+  }
+  resize(dims)
   const content = document.createElement('div')
   content.dataset['pinupContent'] = ''
   const portal = document.createElement('div')
@@ -99,9 +110,11 @@ export function mountPage(
       showError(content, error)
     }
   })()
-  wireComments(root, key, where)
+  wireComments(root, key, where, played ? () => 1 : () => camera.get().zoom)
+  if (played) wireLinks(root)
   return {
     root,
+    resize,
     dispose: () => {
       disposed = true
       if (unmount !== undefined) safely(unmount)
@@ -118,7 +131,7 @@ export function showError(target: HTMLElement, error: unknown): void {
 }
 
 /** Comment mode: hover outlines the component under the pointer, a click opens a draft there. */
-function wireComments(root: HTMLElement, layer: string, where: Where): void {
+function wireComments(root: HTMLElement, layer: string, where: Where, zoom: () => number): void {
   const pick = (event: MouseEvent): Element | null => {
     const target = event.target instanceof Element ? event.target : null
     if (target === null || target === root || !root.contains(target)) return target
@@ -149,20 +162,21 @@ function wireComments(root: HTMLElement, layer: string, where: Where): void {
         event.preventDefault()
         event.stopPropagation()
         openId.set(null)
-        const zoom = camera.get().zoom
+        const scale = zoom()
         const origin = root.getBoundingClientRect()
         const point = {
-          x: (event.clientX - origin.left) / zoom,
-          y: (event.clientY - origin.top) / zoom,
+          x: (event.clientX - origin.left) / scale,
+          y: (event.clientY - origin.top) / scale,
         }
         draft.set({ ...anchorFor(target, point, where), key: layer })
         return
       }
-      // Artboards stay put: links never navigate the canvas away.
+      // Artboards stay put: links never navigate the canvas away. Played, ./wireLinks has them.
       if (target?.closest('a[href]') !== null) event.preventDefault()
     },
     true,
   )
+  // A form's own handlers still run; only the page load is stopped.
   root.addEventListener('submit', (event) => event.preventDefault(), true)
   root.addEventListener('keydown', (event) => {
     if (!typing(event.target)) return
@@ -174,11 +188,33 @@ function wireComments(root: HTMLElement, layer: string, where: Where): void {
     if (target === null) return
     hover.set({
       key: layer,
-      box: artboardBox(target, root, camera.get().zoom),
+      box: artboardBox(target, root, zoom()),
       label: pickLabel(target),
     })
   })
   root.addEventListener('pointerleave', () => {
     if (hover.get()?.key === layer) hover.set(null)
+  })
+}
+
+/**
+ * A played page's links, once its own handlers had their say (a router or a menu that prevents the
+ * default wins): `#id` scrolls to it in the page, anything else opens in a new tab. The canvas
+ * never navigates away.
+ */
+function wireLinks(root: HTMLElement): void {
+  root.addEventListener('click', (event) => {
+    if (event.defaultPrevented || commenting.get()) return
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+    if (!(link instanceof HTMLAnchorElement) || !root.contains(link)) return
+    event.preventDefault()
+    const href = link.getAttribute('href') ?? ''
+    if (href.startsWith('#')) {
+      const id = decodeURIComponent(href.slice(1))
+      const target = id === '' ? root : root.querySelector(`[id="${CSS.escape(id)}"]`)
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+    window.open(link.href, '_blank', 'noopener')
   })
 }

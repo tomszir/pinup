@@ -19,6 +19,7 @@ import { type Board, createBoard } from './board.ts'
 import { checks } from './checks.ts'
 import { ALL, current, cycleLanguage, ensureView, type Loaded, themeLabels } from './data.ts'
 import { measure, type Picture } from './map.ts'
+import { Play } from './play.tsx'
 import {
   commenting,
   draft,
@@ -28,6 +29,7 @@ import {
   mode,
   openId,
   panelOpen,
+  playing,
   showResolved,
   view,
 } from './state.ts'
@@ -38,6 +40,10 @@ import { groupsOf, toggleGroup, World } from './world.tsx'
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+
+const inPage = (target: EventTarget | null) =>
+  target instanceof Element && target.closest('[data-pinup-root]') !== null
+const modified = (event: KeyboardEvent) => event.metaKey || event.ctrlKey || event.altKey
 
 export function App() {
   let viewport!: HTMLDivElement
@@ -97,12 +103,24 @@ export function App() {
 
     const keydown = (event: KeyboardEvent) => {
       if (typing(event.target)) return
+      // Played, the page has the keyboard: only Esc (and C, outside it) are the canvas's.
+      if (playing.get() !== null) {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+          if (draft.get() !== null) draft.set(null)
+          else if (openId.get() !== null) openId.set(null)
+          else if (commenting.get()) commenting.set(false)
+          else playing.set(null)
+        } else if (event.key === 'c' && !inPage(event.target) && !modified(event)) {
+          commenting.set(!commenting.get())
+        }
+        return
+      }
       if (event.code === 'Space') {
         event.preventDefault()
         created.setSpace(true)
         return
       }
-      if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (modified(event)) return
       if (event.key === 'c') commenting.set(!commenting.get())
       else if (event.key === '1') created.fit()
       else if (event.key === 'l') cycleLanguage()
@@ -168,144 +186,149 @@ export function App() {
       data-pu-theme={live.mode()}
       data-commenting={live.commenting() ? '' : undefined}
     >
-      <Shell
-        commenting={live.commenting()}
-        toolbar={
-          <Toolbar
-            name={config().name}
-            themes={[
-              ...config().themes.map((t) => ({
-                id: t.id,
-                label: t.label,
-                ...(t.description === undefined ? {} : { title: t.description }),
-              })),
-              { id: ALL, label: 'All themes', title: 'Every artboard in every theme' },
-            ]}
-            theme={live.view()}
-            onTheme={(id) => view.set(id)}
-            languages={[
-              ...config().locales.map((l) => ({ id: l.id, label: l.label, lang: l.id })),
-              ...(config().locales.length > 1 ? [{ id: ALL, label: 'All languages' }] : []),
-            ]}
-            language={live.language()}
-            onLanguage={(id) => language.set(id)}
-            people={agentStatus.running().map((w) => agentNamed(agentStatus.who(w), w.id))}
-            failing={checks.failing()}
-            checking={checks.open()}
-            onChecks={checks.toggle}
-            zoom={live.camera().zoom}
-            onZoomIn={() => board()?.zoomBy(1.25)}
-            onZoomOut={() => board()?.zoomBy(1 / 1.25)}
-            onFit={() => board()?.fit()}
-            mode={live.mode()}
-            onMode={() => mode.set(mode.get() === 'light' ? 'dark' : 'light')}
-            commenting={live.commenting()}
-            onComment={() => commenting.set(!commenting.get())}
-            open={open().length}
-            panelOpen={live.panelOpen()}
-            onPanel={() => panelOpen.set(!panelOpen.get())}
-          />
-        }
-        left={
-          checks.open() ? (
-            <Readability
-              tokens={checks.tokens()}
-              issues={checks.views()}
-              checked={checks.checked()}
-              onGo={checks.go}
-              onPin={(key) => void checks.pin(key)}
-              onClose={checks.close}
-            />
-          ) : (
-            <Outline
-              groups={outline()}
-              active={active()}
-              filter={filter()}
-              onFilter={setFilter}
-              onBoard={(id) => {
-                setActive(id)
-                reveal(`[data-board="${id}"]`)
-              }}
-              onArtboard={(id, artboard) => reveal(`[data-artboard="${id}/${artboard}"]`)}
-              onGroup={toggleGroup}
-            />
-          )
-        }
-        right={
-          live.panelOpen() ? (
-            <CommentList
-              threads={live
-                .file()
-                .comments.filter((c) => live.showResolved() || c.status === 'open')
-                .map((c) => toThread(c, themeLabels()))}
-              filters={[
-                { id: 'open', label: 'Open' },
-                { id: 'all', label: 'All' },
+      <div class="pu-behind" inert={live.playing() !== null}>
+        <Shell
+          commenting={live.commenting()}
+          toolbar={
+            <Toolbar
+              name={config().name}
+              themes={[
+                ...config().themes.map((t) => ({
+                  id: t.id,
+                  label: t.label,
+                  ...(t.description === undefined ? {} : { title: t.description }),
+                })),
+                { id: ALL, label: 'All themes', title: 'Every artboard in every theme' },
               ]}
-              filter={live.showResolved() ? 'all' : 'open'}
-              onFilter={(id) => showResolved.set(id === 'all')}
-              current={live.openId()}
-              onSelect={(id) => {
-                const comment = live.file().comments.find((c) => c.id === id)
-                if (comment === undefined) return
-                openId.set(id)
-                fly(comment)
-              }}
-              empty={
-                live.available() && !live.showResolved() && resolvedCount() > 0 ? (
-                  <>
-                    Nothing open. {resolvedCount()} resolved{' '}
-                    {resolvedCount() === 1 ? 'comment is' : 'comments are'} hidden, pins too.{' '}
-                    <Button size="sm" kind="quiet" onClick={() => showResolved.set(true)}>
-                      Show resolved
-                    </Button>
-                  </>
-                ) : live.available() ? (
-                  <>
-                    Press <kbd>C</kbd> (or Comment), then click anything on an artboard. Hold{' '}
-                    <kbd>Alt</kbd> to pick an exact element instead of its component.
-                  </>
-                ) : (
-                  <>
-                    Comments need the dev server: run <code>pinup dev</code>.
-                  </>
-                )
-              }
-              footnote={
-                agentStatus.enabled() ? (
-                  <AgentNote />
-                ) : (
-                  <>
-                    Agents read these with <code>{config().agentHint}</code>, then{' '}
-                    <code>pinup resolve &lt;id&gt; "what changed"</code>.
-                  </>
-                )
-              }
+              theme={live.view()}
+              onTheme={(id) => view.set(id)}
+              languages={[
+                ...config().locales.map((l) => ({ id: l.id, label: l.label, lang: l.id })),
+                ...(config().locales.length > 1 ? [{ id: ALL, label: 'All languages' }] : []),
+              ]}
+              language={live.language()}
+              onLanguage={(id) => language.set(id)}
+              people={agentStatus.running().map((w) => agentNamed(agentStatus.who(w), w.id))}
+              failing={checks.failing()}
+              checking={checks.open()}
+              onChecks={checks.toggle}
+              zoom={live.camera().zoom}
+              onZoomIn={() => board()?.zoomBy(1.25)}
+              onZoomOut={() => board()?.zoomBy(1 / 1.25)}
+              onFit={() => board()?.fit()}
+              mode={live.mode()}
+              onMode={() => mode.set(mode.get() === 'light' ? 'dark' : 'light')}
+              commenting={live.commenting()}
+              onComment={() => commenting.set(!commenting.get())}
+              open={open().length}
+              panelOpen={live.panelOpen()}
+              onPanel={() => panelOpen.set(!panelOpen.get())}
             />
-          ) : undefined
-        }
-        minimap={
-          <Show when={picture()}>
-            {(p) => (
-              <Minimap
-                groups={p().groups}
-                pins={p().pins}
-                view={p().view}
-                onJump={(fx, fy) => {
-                  const at = p().toWorld(fx, fy)
-                  board()?.centre(at.x, at.y)
-                }}
+          }
+          left={
+            checks.open() ? (
+              <Readability
+                tokens={checks.tokens()}
+                issues={checks.views()}
+                checked={checks.checked()}
+                onGo={checks.go}
+                onPin={(key) => void checks.pin(key)}
+                onClose={checks.close}
               />
-            )}
-          </Show>
-        }
-      >
-        <div class="pu-viewport" ref={viewport}>
-          <div class="pu-world" ref={world}>
-            <World />
+            ) : (
+              <Outline
+                groups={outline()}
+                active={active()}
+                filter={filter()}
+                onFilter={setFilter}
+                onBoard={(id) => {
+                  setActive(id)
+                  reveal(`[data-board="${id}"]`)
+                }}
+                onArtboard={(id, artboard) => reveal(`[data-artboard="${id}/${artboard}"]`)}
+                onGroup={toggleGroup}
+              />
+            )
+          }
+          right={
+            live.panelOpen() ? (
+              <CommentList
+                threads={live
+                  .file()
+                  .comments.filter((c) => live.showResolved() || c.status === 'open')
+                  .map((c) => toThread(c, themeLabels()))}
+                filters={[
+                  { id: 'open', label: 'Open' },
+                  { id: 'all', label: 'All' },
+                ]}
+                filter={live.showResolved() ? 'all' : 'open'}
+                onFilter={(id) => showResolved.set(id === 'all')}
+                current={live.openId()}
+                onSelect={(id) => {
+                  const comment = live.file().comments.find((c) => c.id === id)
+                  if (comment === undefined) return
+                  openId.set(id)
+                  fly(comment)
+                }}
+                empty={
+                  live.available() && !live.showResolved() && resolvedCount() > 0 ? (
+                    <>
+                      Nothing open. {resolvedCount()} resolved{' '}
+                      {resolvedCount() === 1 ? 'comment is' : 'comments are'} hidden, pins too.{' '}
+                      <Button size="sm" kind="quiet" onClick={() => showResolved.set(true)}>
+                        Show resolved
+                      </Button>
+                    </>
+                  ) : live.available() ? (
+                    <>
+                      Press <kbd>C</kbd> (or Comment), then click anything on an artboard. Hold{' '}
+                      <kbd>Alt</kbd> to pick an exact element instead of its component.
+                    </>
+                  ) : (
+                    <>
+                      Comments need the dev server: run <code>pinup dev</code>.
+                    </>
+                  )
+                }
+                footnote={
+                  agentStatus.enabled() ? (
+                    <AgentNote />
+                  ) : (
+                    <>
+                      Agents read these with <code>{config().agentHint}</code>, then{' '}
+                      <code>pinup resolve &lt;id&gt; "what changed"</code>.
+                    </>
+                  )
+                }
+              />
+            ) : undefined
+          }
+          minimap={
+            <Show when={picture()}>
+              {(p) => (
+                <Minimap
+                  groups={p().groups}
+                  pins={p().pins}
+                  view={p().view}
+                  onJump={(fx, fy) => {
+                    const at = p().toWorld(fx, fy)
+                    board()?.centre(at.x, at.y)
+                  }}
+                />
+              )}
+            </Show>
+          }
+        >
+          <div class="pu-viewport" ref={viewport}>
+            <div class="pu-world" ref={world}>
+              <World />
+            </div>
           </div>
-        </div>
-      </Shell>
+        </Shell>
+      </div>
+      <Show when={live.playing()} keyed>
+        {(at) => <Play at={at} />}
+      </Show>
     </div>
   )
 }
