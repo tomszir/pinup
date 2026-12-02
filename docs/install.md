@@ -123,3 +123,14 @@ overrides:
 ```
 
 Then `pnpm add -D` the `cli`, `core`, adapter and `vite` tarballs the same way.
+
+## Your name and logo
+
+The toolbar shows the config's `name` and, with `logo`, the project's mark instead of Pinup's pin.
+The logo is the canvas tab's icon too:
+
+```ts
+// pinup.config.ts
+name: 'NextBytes',
+logo: 'design/logo.svg', // a file in the project (SVG, PNG, ...), or a URL; square reads best
+```

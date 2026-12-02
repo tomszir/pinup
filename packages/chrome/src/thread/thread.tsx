@@ -1,6 +1,6 @@
+import CircleStop from 'lucide-solid/icons/circle-stop'
 import GitBranch from 'lucide-solid/icons/git-branch'
 import LoaderCircle from 'lucide-solid/icons/loader-circle'
-import Square from 'lucide-solid/icons/square'
 import X from 'lucide-solid/icons/x'
 import { For, Show } from 'solid-js'
 import { Avatar } from '../avatar/avatar.tsx'
@@ -104,7 +104,7 @@ export function Thread(props: {
                   <Button
                     size="sm"
                     kind="quiet"
-                    icon={<Square stroke-width={2.5} aria-hidden="true" />}
+                    icon={<CircleStop stroke-width={2} aria-hidden="true" />}
                     onClick={() => work().onStop?.()}
                   >
                     Stop

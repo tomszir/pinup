@@ -9,6 +9,7 @@ declare const styles: {
   readonly icon: string
   readonly indicator: string
   readonly listbox: string
+  readonly logo: string
   readonly mark: string
   readonly menu: string
   readonly option: string

@@ -20,10 +20,19 @@
   font: var(--pu-font-heading);
 }
 .mark {
-  width: 18px;
-  height: 18px;
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
   border-radius: var(--pu-radius-sm);
   background: var(--pu-color-accent);
+  color: var(--pu-color-on-accent);
+}
+/* The project's own: whatever its shape, it sits in the same 20px. */
+.logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 .branch {
   display: inline-flex;

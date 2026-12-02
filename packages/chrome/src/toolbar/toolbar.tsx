@@ -6,10 +6,11 @@ import CircleCheck from 'lucide-solid/icons/circle-check'
 import CircleExclamation from 'lucide-solid/icons/circle-exclamation-point'
 import GitBranch from 'lucide-solid/icons/git-branch'
 import Languages from 'lucide-solid/icons/languages'
-import MessageSquare from 'lucide-solid/icons/message-square'
+import MessageSquarePlus from 'lucide-solid/icons/message-square-plus'
 import Minus from 'lucide-solid/icons/minus'
 import Moon from 'lucide-solid/icons/moon'
 import PanelRight from 'lucide-solid/icons/panel-right'
+import Pin from 'lucide-solid/icons/pin'
 import Plus from 'lucide-solid/icons/plus'
 import Sun from 'lucide-solid/icons/sun'
 import { For, Show } from 'solid-js'
@@ -19,6 +20,8 @@ import styles from './toolbar.module.css'
 
 export interface ToolbarProps {
   name: string
+  /** The project's mark, an image URL. Left out: Pinup's pin. */
+  logo?: string | undefined
   branch?: string | undefined
   themes: Option[]
   theme: string
@@ -57,7 +60,16 @@ export function Toolbar(props: ToolbarProps) {
   return (
     <div data-ui="Toolbar" class={styles.toolbar}>
       <span class={styles.brand}>
-        <span class={styles.mark} aria-hidden="true" />
+        <Show
+          when={props.logo}
+          fallback={
+            <span class={styles.mark} aria-hidden="true">
+              <Pin size={12} stroke-width={2.25} />
+            </span>
+          }
+        >
+          {(src) => <img class={styles.logo} src={src()} alt="" />}
+        </Show>
         {props.name}
       </span>
       <Show when={props.branch}>
@@ -189,7 +201,7 @@ export function Toolbar(props: ToolbarProps) {
         aria-pressed={props.commenting ?? false}
         onClick={() => props.onComment?.()}
       >
-        <MessageSquare {...ICON} />
+        <MessageSquarePlus {...ICON} />
         Comment
         <Show when={props.open > 0}>
           <span class={styles.count}>{props.open}</span>
