@@ -8,7 +8,17 @@
 //     title: 'Button',
 //     artboards: [{ id: 'primary', width: 480, component: Button, props: { variant: 'primary' }, slot: 'Book a call' }],
 //   })
+//
+// Props can also be a function of the artboard's language and theme, so one artboard follows the
+// canvas's language switcher: `props: ({ locale }) => ({ locale })`.
 export { pinup } from './integration.ts'
+
+/** What a `props` function gets: the ids of the artboard's language and theme. */
+export interface AstroContext {
+  /** The language this artboard shows, when the project has `locales`. */
+  locale: string | undefined
+  theme: string
+}
 
 export interface AstroArtboard {
   id: string
@@ -19,9 +29,9 @@ export interface AstroArtboard {
   height?: number
   /** An imported `.astro` component. */
   component: unknown
-  props?: Record<string, unknown>
-  /** HTML for the default slot. */
-  slot?: string
+  props?: object | ((context: AstroContext) => object)
+  /** HTML for the default slot, or a function of the language and theme. */
+  slot?: string | ((context: AstroContext) => string)
 }
 
 export interface AstroBoard {

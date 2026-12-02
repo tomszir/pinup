@@ -28,7 +28,8 @@ design/comments.json review comments (committed)
 
 Astro is the exception: `.astro` components only render on the server. The `@zvirb/pinup-astro`
 integration adds the same plugin to `astro dev`, loads boards server-side for their metadata, and
-serves each artboard at `/__pinup/render/<board>/<artboard>/`. The canvas fetches that HTML,
+serves each artboard at `/__pinup/render/<board>/<artboard>/?locale=…&theme=…`, rendered on
+request so `props` functions get the artboard's language and theme. The canvas fetches that HTML,
 hoists its styles and scripts once, and mounts the body. Still no iframe.
 
 ## What replaces iframe isolation

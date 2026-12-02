@@ -73,6 +73,13 @@ export default defineConfig({ integrations: [pinup(config)] })
 The canvas is at `/__pinup/` on `astro dev`, and Astro renders the `.astro` boards server-side.
 See `examples/astro`.
 
+An Astro artboard names a component and its props. To follow the canvas's theme and language
+switchers (and show every language side by side), make `props` (or `slot`) a function of them:
+
+```ts
+{ id: 'desktop', device: 'desktop', component: Hero, props: ({ locale }) => ({ locale }) }
+```
+
 ## What stays on your machine
 
 | Path              | What                                                        |
