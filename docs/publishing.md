@@ -31,14 +31,12 @@ release on its own.
 
 ## Setting it up once
 
-1. **The first release is 0.1.0.** `release-as` in release-please-config.json makes it so. Delete
-   that line once 0.1.0 is out, or every release stays 0.1.0.
-2. **An npm token.** On npmjs.com, a granular access token that can read and write the `@zvirb`
-   packages and the organisation (the first publish creates them). Save it as the repository
-   secret `NPM_TOKEN`.
-3. **Workflow permissions.** In the repo's Settings → Actions → General, allow GitHub Actions to
+1. **An npm token.** On npmjs.com, a granular access token: Packages and scopes "Read and write
+   (publish and stage)" on the `@zvirb` scope, and "Bypass two-factor authentication" ticked, or
+   npm refuses a publish from CI. Save it as the repository secret `NPM_TOKEN`.
+2. **Workflow permissions.** In the repo's Settings → Actions → General, allow GitHub Actions to
    create pull requests, so release-please can open its PR.
-4. **Squash merging only**, with the PR title as the commit message: release-please reads the
+3. **Squash merging only**, with the PR title as the commit message: release-please reads the
    commits on `main`, and the `pr-title` check keeps titles in its format.
 
 A release PR made with the default `GITHUB_TOKEN` doesn't trigger `check.yml` itself. The publish
@@ -72,6 +70,10 @@ types inside `node_modules`, so npm gets a build:
 `@zvirb/pinup-chrome` is private: the canvas page bundles it.
 
 ## By hand
+
+0.1.0 was published this way, while GitHub Actions was down. Afterwards, tag the commit
+(`vX.Y.Z`), make its GitHub release and set `.release-please-manifest.json` to the version, so
+release-please carries on from it.
 
 ```sh
 pnpm check
