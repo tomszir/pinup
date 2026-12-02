@@ -37,6 +37,9 @@ answers on the thread. The board updates as it saves.
 - **Agents on the board:** Claude Code, Codex, Gemini CLI, Antigravity or any ACP agent, one or
   several at once. You watch each one work, its steps in the thread and its cursor on the board,
   and each change waits as a proposal next to yours until you approve it.
+- **Play any artboard:** ▶ opens it at 100% over the canvas, with its real controls. Links and
+  anchors work, forms run their handlers. Pick a device or drag the frame to any size, switch theme
+  and language, and comment on it as on the board. <kbd>Esc</kbd> closes it.
 - **Every theme and language, side by side:** switch the whole canvas, or show them all at once.
 - **A design system that's checked:** one token contract, contrast checked in every theme, and
   readability checks on what actually rendered, each issue one click from a comment.

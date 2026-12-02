@@ -1,0 +1,221 @@
+/* Over the whole canvas: the bar as an island across the top, the page centred on the board. */
+.player {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--pu-space-3);
+  padding: var(--pu-space-3);
+  background-color: var(--pu-color-bg);
+  background-image: radial-gradient(var(--pu-color-board-dot) 1px, transparent 1px);
+  background-size: var(--pu-space-5) var(--pu-space-5);
+  outline: none;
+}
+.bar {
+  display: flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  height: var(--pu-size-target);
+  padding: var(--pu-space-1) var(--pu-space-1) var(--pu-space-1) var(--pu-space-3);
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-md);
+  white-space: nowrap;
+}
+.bar > * {
+  flex: none;
+}
+.heading {
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: var(--pu-space-2);
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+}
+.board {
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-label);
+}
+.title {
+  overflow: hidden;
+  font: var(--pu-font-heading);
+  text-overflow: ellipsis;
+}
+.sep {
+  width: 1px;
+  height: var(--pu-space-5);
+  margin: 0 var(--pu-space-1);
+  background: var(--pu-color-line);
+}
+.spacer {
+  flex: 1;
+}
+.select {
+  display: inline-flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-2) 0 var(--pu-space-3);
+  border-radius: var(--pu-radius-md);
+  color: var(--pu-color-ink);
+  font: var(--pu-font-label);
+}
+.select > svg,
+.chevron {
+  display: inline-flex;
+  color: var(--pu-color-ink-2);
+}
+.select[data-expanded],
+.select:hover,
+.close:hover {
+  background: var(--pu-color-surface-2);
+}
+.menu {
+  z-index: 11;
+  min-width: calc(var(--pu-space-16) * 2.5);
+  padding: var(--pu-space-1);
+  border-radius: var(--pu-radius-lg);
+  background: var(--pu-color-surface);
+  box-shadow: var(--pu-shadow-md);
+  transform-origin: var(--kb-select-content-transform-origin);
+}
+.listbox {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.option {
+  display: flex;
+  gap: var(--pu-space-3);
+  align-items: center;
+  justify-content: space-between;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-2) 0 var(--pu-space-3);
+  border-radius: var(--pu-radius-md);
+  font: var(--pu-font-label);
+  cursor: pointer;
+  outline: none;
+}
+.option[data-highlighted] {
+  background: var(--pu-color-surface-2);
+}
+.option-check {
+  display: inline-flex;
+  color: var(--pu-color-accent-ink);
+}
+.size {
+  display: inline-flex;
+  gap: var(--pu-space-1);
+  align-items: center;
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-label);
+}
+.number {
+  width: calc(5ch + var(--pu-space-2) * 2);
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-2);
+  border: 0;
+  appearance: textfield;
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-surface-2);
+  color: var(--pu-color-ink);
+  font: var(--pu-font-label);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.number::-webkit-inner-spin-button,
+.number::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+.number:focus-visible {
+  outline: 2px solid var(--pu-color-focus);
+  outline-offset: -2px;
+}
+.comment {
+  display: inline-flex;
+  gap: var(--pu-space-2);
+  align-items: center;
+  height: var(--pu-size-control);
+  padding: 0 var(--pu-space-3);
+  border-radius: var(--pu-radius-md);
+  background: var(--pu-color-surface-2);
+  font: var(--pu-font-label);
+}
+.comment[aria-pressed="true"] {
+  background: var(--pu-color-accent);
+  color: var(--pu-color-on-accent);
+}
+.close {
+  display: inline-grid;
+  width: var(--pu-size-control);
+  height: var(--pu-size-control);
+  place-items: center;
+  border-radius: var(--pu-radius-md);
+  color: var(--pu-color-ink-2);
+}
+/* Scrolls both ways: a desktop page in a small window is still at 100%. */
+.stage {
+  display: grid;
+  overflow: auto;
+  padding: var(--pu-space-5) var(--pu-space-8) var(--pu-space-8);
+}
+.device {
+  position: relative;
+  justify-self: center;
+  align-self: start;
+}
+.screen {
+  border-radius: var(--pu-radius-sm);
+  background: var(--pu-color-surface);
+  box-shadow:
+    0 0 0 1px var(--pu-color-line),
+    var(--pu-shadow-md);
+}
+/* A device height: the page scrolls in it, as on the device, and sticky headers stick. */
+.screen[data-fixed] {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.page {
+  position: relative;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.overlay > * {
+  position: absolute;
+  pointer-events: auto;
+}
+.handle-x,
+.handle-y {
+  position: absolute;
+  border-radius: var(--pu-radius-full);
+  background: var(--pu-color-line);
+  touch-action: none;
+}
+.handle-x:hover,
+.handle-y:hover {
+  background: var(--pu-color-accent);
+}
+.handle-x {
+  top: 50%;
+  right: calc(-1 * var(--pu-space-4));
+  width: 6px;
+  height: var(--pu-space-16);
+  transform: translateY(-50%);
+  cursor: ew-resize;
+}
+.handle-y {
+  bottom: calc(-1 * var(--pu-space-4));
+  left: 50%;
+  width: var(--pu-space-16);
+  height: 6px;
+  transform: translateX(-50%);
+  cursor: ns-resize;
+}

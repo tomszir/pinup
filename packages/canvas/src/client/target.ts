@@ -18,9 +18,12 @@ function distance(point: { x: number; y: number }, box: Box): number {
   return Math.hypot(dx, dy)
 }
 
+/** Measured zoomed out, 24px comes back as 23.99: half a pixel short is still 24. */
+const SLACK = 0.5
+
 /** For each box: true when it fails, i.e. it is too small and too close to another target. */
 export function tooSmall(boxes: Box[], min = 24): boolean[] {
-  const small = boxes.map((box) => box.width < min || box.height < min)
+  const small = boxes.map((box) => box.width + SLACK < min || box.height + SLACK < min)
   return boxes.map((box, i) => {
     if (!small[i]) return false
     const c = centre(box)

@@ -20,6 +20,10 @@ describe('tooSmall', () => {
     expect(tooSmall([box(0, 0, 16, 16), box(18, 0, 44, 44)])).toEqual([true, false])
   })
 
+  it('passes 24px measured zoomed out as 23.99', () => {
+    expect(tooSmall([box(0, 0, 248, 23.99), box(0, 23.99, 248, 23.99)])).toEqual([false, false])
+  })
+
   it('passes a lone small target', () => {
     expect(tooSmall([box(0, 0, 10, 10)])).toEqual([false])
   })

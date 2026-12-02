@@ -40,6 +40,10 @@ body:has(> .pu-app) {
     position: fixed;
     inset: 0;
   }
+  /* The canvas, made inert while an artboard is played over it. */
+  .pu-behind {
+    display: contents;
+  }
   .pu-viewport {
     position: absolute;
     inset: 0;

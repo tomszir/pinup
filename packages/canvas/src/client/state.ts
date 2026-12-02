@@ -93,5 +93,15 @@ export const openId = value<string | null>(null)
 export const draft = value<(Anchor & { key: string }) | null>(null)
 export const hover = value<Hover | null>(null)
 
+/** The artboard being played: at 100%, over the canvas (./play.tsx). */
+export interface Playing {
+  board: string
+  artboard: string
+  theme: string
+  locale: string | undefined
+  branch: string | undefined
+}
+export const playing = value<Playing | null>(null)
+
 export const layerKey = (board: string, artboard: string, theme: string, locale = ''): string =>
   `${board}|${artboard}|${theme}|${locale}`

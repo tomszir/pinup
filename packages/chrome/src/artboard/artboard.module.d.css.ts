@@ -5,6 +5,7 @@ declare const styles: {
   readonly label: string
   readonly note: string
   readonly overlay: string
+  readonly play: string
   readonly size: string
   readonly title: string
 }

@@ -25,4 +25,5 @@ export const live = createRoot(() => ({
   openId: use(state.openId),
   draft: use(state.draft),
   hover: use(state.hover),
+  playing: use(state.playing),
 }))
