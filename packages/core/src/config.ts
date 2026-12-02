@@ -13,8 +13,12 @@ export interface Boundary {
   forbid?: string[]
   /** Fail on `@media (min-width|max-width)` in UI CSS: artboards are containers, not windows. */
   containerQueries?: boolean
-  /** Fail when a component file never sets `data-ui` (files matching `ui/<name>/<name>.<ext>`). */
-  dataUi?: boolean
+  /**
+   * Fail when a component file never names itself (files matching `ui/<name>/<name>.<ext>`): no
+   * `data-ui`, and no attribute passing its name to a shell (`<Section ui="Team">`). `exempt`
+   * lists component folders that have no root of their own (`['container']`).
+   */
+  dataUi?: boolean | { exempt?: string[] }
 }
 
 export interface TokensConfig {
