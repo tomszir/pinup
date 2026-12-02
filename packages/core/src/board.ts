@@ -14,7 +14,10 @@ export interface Theme {
   background?: string
 }
 
-/** Named artboard sizes. `height` is the device height: the minimum, and what `--pinup-vh` is. */
+/**
+ * Named artboard sizes. `height` is the device height: what `--pinup-vh` (and the app's `vh`) is.
+ * An artboard is as tall as its content.
+ */
 export interface Device {
   width: number
   height: number
@@ -61,7 +64,10 @@ export interface ArtboardDefinition<Node = unknown> {
   /** A named device from the config (`desktop`, `mobile`, ...), or a size of its own. */
   device?: string
   width?: number
-  /** Minimum height. The artboard grows to fit its content. */
+  /**
+   * Minimum height. The artboard grows to fit its content; without this it is exactly as tall as
+   * that, whatever the device.
+   */
   height?: number
   render: (context: ArtboardContext) => Node
 }

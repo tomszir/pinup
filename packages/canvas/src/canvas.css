@@ -3,12 +3,13 @@
 
 /* An artboard's root: a fresh start, like a new page, whatever the chrome around it inherits. In
    the lowest layer, so the app's own rules for it (its `body` and `:root`, its theme attributes;
-   ./client/styles.ts) win, as they would on a page. */
+   ./client/styles.ts) win, as they would on a page. As tall as what renders: no dead space under
+   a button. A page that wants the screen's height says so (`min-height: 100vh` becomes
+   `var(--pinup-vh)`). */
 @layer pinup-reset {
   :where(.pu-app [data-pinup-root]) {
     all: initial;
     display: block;
-    min-height: var(--pinup-vh);
     background: Canvas;
     color: CanvasText;
   }

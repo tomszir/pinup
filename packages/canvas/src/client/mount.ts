@@ -78,6 +78,8 @@ export function mountPage(
     root.style.setProperty('--pinup-vh', `${next.height}px`)
   }
   resize(dims)
+  // Asked for by the artboard itself; a device's height alone never pads it.
+  if (artboard.height !== undefined) root.style.minHeight = `${artboard.height}px`
   const content = document.createElement('div')
   content.dataset['pinupContent'] = ''
   const portal = document.createElement('div')
