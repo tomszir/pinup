@@ -8,8 +8,14 @@ name: release
 on:
   push:
     branches: [main]
-  # By hand too: GitHub runs nothing for the push that creates main.
+  # By hand too: GitHub runs nothing for the push that creates main. `publish` publishes the
+  # versions already on main, for a release whose publish failed.
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the versions on main to npm
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,15 +32,15 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: ${{ steps.release.outputs.release_created || inputs.publish }}
         uses: actions/checkout@v4
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: ${{ steps.release.outputs.release_created || inputs.publish }}
         uses: jdx/mise-action@v2
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: ${{ steps.release.outputs.release_created || inputs.publish }}
         run: pnpm install --frozen-lockfile
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: ${{ steps.release.outputs.release_created || inputs.publish }}
         run: pnpm check
-      - if: ${{ steps.release.outputs.release_created }}
+      - if: ${{ steps.release.outputs.release_created || inputs.publish }}
         name: Publish to npm
         run: |
           echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
