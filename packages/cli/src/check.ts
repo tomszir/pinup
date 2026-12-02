@@ -5,7 +5,8 @@
 //              outside its own package by relative path
 //   boards     board files live in a UI package, never in an app
 //   container  no `@media (min-width|max-width)` in UI styles: artboards are containers
-//   data-ui    every `<name>/<name>.<ext>` component sets `data-ui` so comments can find it
+//   data-ui    every `<name>/<name>.<ext>` component names itself so comments can find it: sets
+//              `data-ui`, or hands its name to a shell (`<Section ui="Team">`)
 //   tokens     tokens.json meets the contract: every role, every contrast pairing, the type floor;
 //              and the generated CSS is up to date
 //   raw        with tokens configured, UI styles use them: no literal colours, no ad-hoc radii.
@@ -26,6 +27,14 @@ export interface Problem {
 const CODE = /\.(m?[jt]sx?|astro|vue|svelte)$/
 const STYLE = /\.(css|scss|sass|less|pcss)$/
 const COMPONENT = /\.(tsx|jsx|astro|vue|svelte)$/
+
+/** The file sets `data-ui`, or passes its own name to a shell's `ui`-like prop: `ui="Team"`. */
+const names = (text: string, name: string) =>
+  text.includes('data-ui') ||
+  (name !== '' &&
+    new RegExp(`[\\s{(][\\w-]*(?:ui|Ui)=(?:"${name}"|'${name}'|\\{['"\`]${name}['"\`]\\})`).test(
+      text,
+    ))
 const IGNORED = (name: string) => name === 'node_modules' || name === 'dist' || name.startsWith('.')
 const DEFAULT_FORBID = ['apps/*', '**/apps/*', '@*/app', '@*/app/*', '@*/web', '@*/mobile']
 
@@ -157,12 +166,19 @@ export function check({ config, root }: Loaded): Problem[] {
         const folder = parts.at(-2)
         const name = parts.at(-1)?.replace(COMPONENT, '')
         const kebab = name?.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
-        if (folder !== undefined && kebab === folder && !text.includes('data-ui')) {
+        const pascal = kebab?.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase())
+        const exempt = typeof boundary.dataUi === 'object' ? (boundary.dataUi.exempt ?? []) : []
+        if (
+          folder !== undefined &&
+          kebab === folder &&
+          !exempt.includes(folder) &&
+          !names(text, pascal ?? '')
+        ) {
           problems.push({
             rule: 'data-ui',
             file: rel(path),
             line: 1,
-            message: `Component root never sets data-ui. Add data-ui="${name?.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase())}" so a comment names it.`,
+            message: `Component root never sets data-ui. Add data-ui="${pascal}" so a comment names it, or list "${folder}" in boundary.dataUi.exempt if it has no root of its own.`,
           })
         }
       }

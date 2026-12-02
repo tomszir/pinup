@@ -60,6 +60,26 @@ describe('pinup check', () => {
   })
 })
 
+describe('data-ui', () => {
+  it('takes a name handed to a shell, and exempt folders', () => {
+    root = mkdtempSync(join(tmpdir(), 'pinup-'))
+    write('packages/ui/src/team/Team.astro', '<Section ui="Team" title="Who builds it" />')
+    write('packages/ui/src/hero/Hero.tsx', "export const Hero = () => <Section ui={'Hero'} />")
+    write('packages/ui/src/container/Container.astro', '<div class="container"><slot /></div>')
+    write('packages/ui/src/card/Card.astro', '<div class="card" title="Card"><slot /></div>')
+    const problems = check({
+      root,
+      path: join(root, 'pinup.config.ts'),
+      config: {
+        name: 'test',
+        themes: [{ id: 'light', label: 'Light', attributes: {} }],
+        boundary: { ui: ['packages/ui/src'], dataUi: { exempt: ['container'] } },
+      },
+    })
+    expect(problems.map((p) => p.file)).toEqual(['packages/ui/src/card/Card.astro'])
+  })
+})
+
 describe('raw values', () => {
   it('flags literal colours and off-scale radii, not tokens, calc() or pinup-allow lines', () => {
     const css = [
