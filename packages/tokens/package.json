@@ -2,6 +2,19 @@
   "name": "@zvirb/pinup-tokens",
   "version": "0.1.0",
   "description": "Pinup's design-token contract: one DTCG tokens.json per project, built to CSS and JS, checked for roles and contrast.",
+  "keywords": [
+    "pinup",
+    "design-system",
+    "design-review",
+    "ui",
+    "components",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "design-tokens",
+    "dtcg",
+    "contrast"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomszir/pinup.git",

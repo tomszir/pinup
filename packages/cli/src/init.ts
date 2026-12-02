@@ -2,8 +2,10 @@
 // make your own) and design/comments.json at the monorepo root, and the .gitignore lines for what
 // stays on one machine: agents' copies (.pinup/) and each person's pinup.local.ts.
 //
-// The config is ESM. Node reads a .ts file as ESM only under `"type": "module"`, so anywhere else
-// it's written as pinup.config.mts, which Node always reads as ESM.
+// It fits the project it's run in: the UI in packages/ui/src (a monorepo) or src/components (a
+// single app), the agent's commands from the package.json scripts in the project's own package
+// manager, and a starter styles.css when there isn't one. The config is ESM: Node reads a .ts
+// file as ESM only under `"type": "module"`, so anywhere else it's pinup.config.mts.
 import {
   appendFileSync,
   copyFileSync,
@@ -33,8 +35,11 @@ export function init(framework = 'react', cwd = process.cwd()): number {
     console.error(`${existing} already exists.`)
     return 1
   }
-  const name = isModule(cwd) ? 'pinup.config.ts' : 'pinup.config.mts'
+  const pkg = readPackage(cwd)
+  const name = pkg?.type === 'module' ? 'pinup.config.ts' : 'pinup.config.mts'
   const path = resolve(cwd, name)
+  const ui = uiDir(cwd)
+  const commands = agentCommands(cwd, pkg)
   if (framework === 'astro') {
     console.log(
       "Astro: add `pinup(config)` from '@zvirb/pinup-astro' to your site's astro.config integrations.",
@@ -47,21 +52,22 @@ export function init(framework = 'react', cwd = process.cwd()): number {
     `import { defineConfig } from '@zvirb/pinup-core'
 ${framework === 'astro' ? '' : template.imports}
 export default defineConfig({
-  name: 'My project',
-  boundary: { ui: ['packages/ui/src'] },
-  setup: ['packages/ui/src/styles.css'],
+  name: '${projectName(pkg).replace(/[\\']/g, '\\$&')}',
+  // Where the UI lives: components that take props and raise events, and their *.pinup.tsx boards.
+  boundary: { ui: ['${ui}'] },
+  setup: ['${ui}/styles.css'],
   themes: [
     { id: 'light', label: 'Light', attributes: { 'data-theme': 'light' } },
     { id: 'dark', label: 'Dark', attributes: { 'data-theme': 'dark' } },
   ],
-  // design/tokens.json -> packages/ui/src/tokens.css. Import it from styles.css.
-  tokens: { source: 'design/tokens.json', css: 'packages/ui/src/tokens.css', prefix: 'ui' },
+  // design/tokens.json -> ${ui}/tokens.css, imported by styles.css.
+  tokens: { source: 'design/tokens.json', css: '${ui}/tokens.css', prefix: 'ui' },
   locales: [{ id: 'en', label: 'English' }],
   // Canvas agents: open comments go to them, and they answer on the thread. The backend is each
   // person's choice: pinup.local.ts, or PINUP_AGENT=codex. \`pinup doctor\` says what can run.
   agent: {
     backend: 'claude', // 'claude' | 'codex' | 'gemini' | 'antigravity' | 'acp'
-    commands: ['pnpm check'], // what an agent may run without asking
+    commands: [${commands.map((c) => `'${c}'`).join(', ')}], // what an agent may run without asking
     // maxAgents: 3, // several at once, each in its own copy, approved into the project
   },${framework === 'astro' ? '' : `\n  vite: { plugins: [${template.plugins}] },`}
 })
@@ -72,23 +78,84 @@ export default defineConfig({
   if (!existsSync(comments)) writeFileSync(comments, '{\n  "version": 1,\n  "comments": []\n}\n')
   const tokens = resolve(cwd, 'design/tokens.json')
   if (!existsSync(tokens)) copyFileSync(STARTER, tokens)
+  const styles = resolve(cwd, ui, 'styles.css')
+  const wroteStyles = !existsSync(styles)
+  if (wroteStyles) {
+    mkdirSync(resolve(cwd, ui), { recursive: true })
+    writeFileSync(styles, STYLES)
+  }
   ignore(cwd, ['.pinup/', 'pinup.local.*'])
+  const wrote = [
+    name,
+    'design/tokens.json',
+    'design/comments.json',
+    ...(wroteStyles ? [`${ui}/styles.css`] : []),
+  ]
   console.log(
-    `Wrote ${name}, design/tokens.json and design/comments.json.\nNext: \`pinup tokens\`, then \`pinup agents >> AGENTS.md\`.`,
+    `Wrote ${wrote.join(', ')}.\nNext: \`pinup tokens\`, then a board next to a component, then \`pinup dev\`.`,
   )
   return 0
 }
 
+/** The base styles, on the theme attribute: an artboard is themed by it, not by <body>. */
+const STYLES = `@import './tokens.css';
+
+[data-theme] {
+  background: var(--ui-color-bg);
+  color: var(--ui-color-ink);
+  font: var(--ui-font-body);
+}
+[data-theme='light'] {
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+`
+
 const CONFIG_NAMES = ['pinup.config.ts', 'pinup.config.mts', 'pinup.config.js', 'pinup.config.mjs']
 
-/** Whether the package.json here makes .ts files ESM. */
-function isModule(cwd: string): boolean {
+interface PackageJson {
+  name?: string
+  type?: string
+  scripts?: Record<string, string>
+}
+
+function readPackage(cwd: string): PackageJson | undefined {
   try {
-    const pkg = JSON.parse(readFileSync(resolve(cwd, 'package.json'), 'utf8')) as { type?: string }
-    return pkg.type === 'module'
+    return JSON.parse(readFileSync(resolve(cwd, 'package.json'), 'utf8')) as PackageJson
   } catch {
-    return false
+    return undefined
   }
+}
+
+/** A monorepo's UI package if there is one, else the app's own components folder. */
+function uiDir(cwd: string): string {
+  if (existsSync(resolve(cwd, 'packages/ui'))) return 'packages/ui/src'
+  if (existsSync(resolve(cwd, 'src'))) return 'src/components'
+  return 'packages/ui/src'
+}
+
+/** The project's own checks, as its package manager runs them. */
+function agentCommands(cwd: string, pkg: PackageJson | undefined): string[] {
+  const manager = existsSync(resolve(cwd, 'pnpm-lock.yaml'))
+    ? 'pnpm'
+    : existsSync(resolve(cwd, 'yarn.lock'))
+      ? 'yarn'
+      : existsSync(resolve(cwd, 'bun.lock')) || existsSync(resolve(cwd, 'bun.lockb'))
+        ? 'bun'
+        : 'npm'
+  const scripts = ['check', 'lint', 'typecheck', 'test'].filter(
+    (s) => pkg?.scripts?.[s] !== undefined,
+  )
+  return scripts.map((s) =>
+    manager === 'npm' || manager === 'bun' ? `${manager} run ${s}` : `${manager} ${s}`,
+  )
+}
+
+/** `@scope/my-app` -> `my-app`. */
+function projectName(pkg: PackageJson | undefined): string {
+  return pkg?.name?.replace(/^@[^/]+\//, '') || 'My project'
 }
 
 function ignore(cwd: string, lines: string[]) {

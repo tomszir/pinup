@@ -2,6 +2,18 @@
   "name": "@zvirb/pinup-astro",
   "version": "0.1.0",
   "description": "Pinup for Astro: boards of .astro components, rendered by astro dev itself.",
+  "keywords": [
+    "pinup",
+    "design-system",
+    "design-review",
+    "ui",
+    "components",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "astro",
+    "astro-integration"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomszir/pinup.git",
@@ -11,9 +23,6 @@
   "bugs": "https://github.com/tomszir/pinup/issues",
   "type": "module",
   "license": "MIT",
-  "keywords": [
-    "astro-integration"
-  ],
   "engines": {
     "node": ">=22.18"
   },

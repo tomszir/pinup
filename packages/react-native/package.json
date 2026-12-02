@@ -2,6 +2,18 @@
   "name": "@zvirb/pinup-react-native",
   "version": "0.1.0",
   "description": "Pinup boards for React Native components, rendered through react-native-web.",
+  "keywords": [
+    "pinup",
+    "design-system",
+    "design-review",
+    "ui",
+    "components",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "react-native",
+    "react-native-web"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomszir/pinup.git",

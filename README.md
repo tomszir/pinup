@@ -49,8 +49,8 @@ answers on the thread. The board updates as it saves.
 
 ## Get started
 
-Pinup expects the UI in a package of its own (`packages/ui`, props in and events out) that the
-apps import.
+Pinup expects the UI in a folder of its own: a package (`packages/ui`) in a monorepo, or
+`src/components` in a single app, with props in and events out.
 
 ```sh
 pnpm add -Dw @zvirb/pinup-cli @zvirb/pinup-react   # or -solid, -react-native, -astro
@@ -81,7 +81,8 @@ Comments are pinned to board and artboard ids, so keep those stable and rename t
 `render` gets the artboard's theme, language and size.
 
 To run the canvas inside an app's own Vite server instead, at `/__pinup/`, add `pinup()` from
-`@zvirb/pinup-vite` to its plugins. Add `pinup check` to the repo's checks.
+`@zvirb/pinup-vite` to its plugins: [adding Pinup to an existing Vite app](packages/vite/README.md)
+walks through it, start to finish. Add `pinup check` to the repo's checks.
 [docs/install.md](docs/install.md) has the details, including installing from a checkout of this
 repo.
 

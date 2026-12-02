@@ -2,6 +2,18 @@
   "name": "@zvirb/pinup-vite",
   "version": "0.1.0",
   "description": "Pinup in your app's own Vite dev server: the canvas at /__pinup/, next to the app.",
+  "keywords": [
+    "pinup",
+    "design-system",
+    "design-review",
+    "ui",
+    "components",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "vite-plugin",
+    "vite"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomszir/pinup.git",
@@ -11,11 +23,6 @@
   "bugs": "https://github.com/tomszir/pinup/issues",
   "type": "module",
   "license": "MIT",
-  "keywords": [
-    "vite-plugin",
-    "design-review",
-    "canvas"
-  ],
   "engines": {
     "node": ">=22.18"
   },
