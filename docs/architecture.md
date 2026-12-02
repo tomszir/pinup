@@ -37,16 +37,21 @@ hoists its styles and scripts once, and mounts the body. Still no iframe.
 Without iframes, every artboard shares one document. These rules make that safe, and
 `pinup check` enforces the ones it can.
 
-| Iframes gave you                  | Pinup does instead                                                                                                                        | Enforced                        |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| A viewport per artboard           | Each artboard root is a size container (`container: pinup / inline-size`). UI lays out with `@container`, never width `@media`.           | `pinup check` (container)       |
-| `100vh` per artboard              | `--pinup-vh` is the device height. Use `var(--pinup-vh, 100svh)`.                                                                         | AGENTS.md rule                  |
-| A root to hang the theme on       | Theme attributes go on each artboard root. Scope tokens to them (`[data-theme="dark"]`), never only `:root`.                              | Visible at once in "All themes" |
-| `position: fixed` inside the page | The artboard root has `contain: layout paint`, so `fixed` is relative to it.                                                              | Built in                        |
-| Portals inside the page           | `useArtboard().portal` is a node inside the artboard. Pass it to Radix `container`, Kobalte `mount`, ...                                  | Adapter API                     |
-| Chrome CSS kept out               | Chrome styles sit in `@scope (.pu-app) to ([data-pinup-root])` and never reach an artboard. The artboard root resets with `all: initial`. | Built in                        |
-| App CSS kept out of the chrome    | Keep global CSS scoped to theme attributes, not bare `button {}`.                                                                         | Convention                      |
-| An app's window                   | Components that read `window.innerWidth` or `matchMedia` see the canvas window. Take sizes as props or use a ResizeObserver.              | Convention                      |
+| Iframes gave you                  | Pinup does instead                                                                                                                                                        | Enforced              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| A viewport per artboard           | Each artboard root is a size container (`container: pinup / inline-size`). The canvas turns the app's width `@media` queries into `@container pinup` and `vw` into `cqw`. | Built in (`adaptCss`) |
+| `100vh` per artboard              | `--pinup-vh` is the device height; the canvas turns the app's `vh` / `svh` into it. Code of its own can say `var(--pinup-vh, 100svh)`.                                    | Built in (`adaptCss`) |
+| A page to hang the theme on       | Theme attributes go on each artboard root, and the app's `html`, `body` and `:root` rules apply there.                                                                    | Built in (`adaptCss`) |
+| `position: fixed` inside the page | The artboard root has `contain: layout paint`, so `fixed` is relative to it.                                                                                              | Built in              |
+| Portals inside the page           | `useArtboard().portal` is a node inside the artboard. Pass it to Radix `container`, Kobalte `mount`, ...                                                                  | Adapter API           |
+| Chrome CSS kept out               | Chrome styles sit in `@scope (.pu-app) to ([data-pinup-root])` and never reach an artboard. The artboard root resets with `all: initial`, in a layer below the app's CSS. | Built in              |
+| App CSS kept out of the chrome    | Every app rule is rewritten to match inside an artboard (or on its root) only, in `:where()`, so specificity is unchanged.                                                | Built in (`adaptCss`) |
+| An app's window                   | Components that read `window.innerWidth` or `matchMedia` see the canvas window. Take sizes as props or use a ResizeObserver.                                              | Convention            |
+
+The CSS adaptation (`packages/canvas/src/adapt-css.ts`) runs in the canvas page only, as each
+stylesheet arrives, so the app's own pages on the same dev server never see it. `adaptCss: false`
+in the config turns it off; `boundary.containerQueries: true` makes `pinup check` require
+`@container` in the code itself.
 
 ## Comments
 

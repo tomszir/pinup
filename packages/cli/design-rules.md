@@ -5,7 +5,7 @@ or `CLAUDE.md` (`pinup rules >> AGENTS.md`). They are short on purpose: each one
 already made, so nobody makes it again.
 
 `pinup check` enforces what a machine can see (tokens, contrast pairings, literal colours and
-radii, container queries). The canvas's **Checks** (press R) shows what only rendering reveals:
+radii, and container queries with `containerQueries: true`). The canvas's **Checks** (press R) shows what only rendering reveals:
 the contrast of every text run on what is really behind it, text under 12px, targets under
 24px, clipped text, over-long lines, controls with no name. The rest is review.
 

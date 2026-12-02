@@ -11,7 +11,10 @@ export interface Boundary {
    * Default: `['apps/*', '**\/apps/*']` plus whatever you add.
    */
   forbid?: string[]
-  /** Fail on `@media (min-width|max-width)` in UI CSS: artboards are containers, not windows. */
+  /**
+   * Fail on `@media (min-width|max-width)` in UI CSS. Default off: the canvas adapts width media
+   * queries (and vw, vh) to each artboard. Turn it on to have the code itself use `@container`.
+   */
   containerQueries?: boolean
   /**
    * Fail when a component file never names itself (files matching `ui/<name>/<name>.<ext>`): no
@@ -62,6 +65,12 @@ export interface PinupConfig {
    * time; the canvas shows it working. Off unless set.
    */
   agent?: AgentConfig
+  /**
+   * Adapt the app's CSS to the canvas (default true): rules apply inside artboards only, `html`,
+   * `body` and `:root` mean the artboard root, width media queries become container queries, and
+   * vw / vh follow the artboard. The app's own pages are never touched.
+   */
+  adaptCss?: boolean
   /** Dev-server port. Default: stable per checkout, 5200-5799 (`PINUP_PORT` overrides). */
   port?: number
 }
@@ -84,6 +93,7 @@ export interface ClientConfig {
   defaultLocale: string | undefined
   /** `pinup comments` or the like: shown in the panel so a reviewer knows what agents run. */
   agentHint: string
+  adaptCss: boolean
 }
 
 export function clientConfig(config: PinupConfig): ClientConfig {
@@ -97,6 +107,7 @@ export function clientConfig(config: PinupConfig): ClientConfig {
     locales: config.locales ?? [],
     defaultLocale: config.defaultLocale ?? config.locales?.[0]?.id,
     agentHint: 'pinup comments',
+    adaptCss: config.adaptCss !== false,
   }
 }
 
