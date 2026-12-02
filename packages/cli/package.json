@@ -2,6 +2,17 @@
   "name": "@zvirb/pinup-cli",
   "version": "0.1.0",
   "description": "The pinup command: the canvas, review comments for agents, design-system checks and project setup.",
+  "keywords": [
+    "pinup",
+    "design-system",
+    "design-review",
+    "ui",
+    "components",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "cli"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomszir/pinup.git",

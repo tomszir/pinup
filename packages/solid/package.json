@@ -2,6 +2,18 @@
   "name": "@zvirb/pinup-solid",
   "version": "0.1.0",
   "description": "Pinup boards for Solid components.",
+  "keywords": [
+    "pinup",
+    "design-system",
+    "design-review",
+    "ui",
+    "components",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "solid",
+    "solidjs"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomszir/pinup.git",

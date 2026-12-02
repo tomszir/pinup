@@ -5,38 +5,27 @@ to run the canvas, and the same config serves all three.
 
 ## 1. Install
 
-Until the packages are on npm, install them from a checkout of this repo:
-
 ```sh
-# in this repo
-pnpm run pack              # builds every package and writes .pack/*.tgz
+pnpm add -D @zvirb/pinup-cli @zvirb/pinup-core @zvirb/pinup-react   # -w at a pnpm monorepo's root
 ```
 
-```yaml
-# the project's pnpm-workspace.yaml: Pinup's packages all come from the tarballs
-overrides:
-  "@zvirb/pinup-core": file:../pinup/.pack/zvirb-pinup-core-0.1.0.tgz
-  "@zvirb/pinup-canvas": file:../pinup/.pack/zvirb-pinup-canvas-0.1.0.tgz
-  "@zvirb/pinup-tokens": file:../pinup/.pack/zvirb-pinup-tokens-0.1.0.tgz
-  "@zvirb/pinup-react": file:../pinup/.pack/zvirb-pinup-react-0.1.0.tgz
-```
-
-```sh
-pnpm add -D ../pinup/.pack/zvirb-pinup-cli-0.1.0.tgz ../pinup/.pack/zvirb-pinup-core-0.1.0.tgz \
-  ../pinup/.pack/zvirb-pinup-react-0.1.0.tgz ../pinup/.pack/zvirb-pinup-vite-0.1.0.tgz
-```
-
-Once published, this is `pnpm add -D @zvirb/pinup-cli @zvirb/pinup-core @zvirb/pinup-react` (and `@zvirb/pinup-vite` or
-`@zvirb/pinup-astro` for option 3 or 4 below). Swap `@zvirb/pinup-react` for your framework's adapter.
+Swap `@zvirb/pinup-react` for your framework's adapter, and add `@zvirb/pinup-vite` or
+`@zvirb/pinup-astro` for option 4 or 5 below. Adding Pinup to an existing Vite app, start to
+finish, is its own guide: [packages/vite/README.md](../packages/vite/README.md).
 
 ## 2. Set it up
 
 ```sh
-pinup init react           # pinup.config.ts, design/tokens.json, design/comments.json, .gitignore
+pinup init react           # pinup.config.ts, design/, a starter styles.css, .gitignore
 pinup tokens               # tokens.json -> CSS
 pinup agents >> AGENTS.md  # the review loop and design rules, for agents
 pinup doctor               # which agent CLIs can run here
 ```
+
+`pinup init` fits the project: the UI in `packages/ui/src` when there's a `packages/ui`, else
+`src/components`; the agent's commands from the package.json's `check`, `lint`, `typecheck` and
+`test` scripts; and `pinup.config.mts` instead of `.ts` where the package.json isn't
+`"type": "module"`, since Node only reads a `.ts` file as ESM under it.
 
 Then add a `*.pinup.tsx` board next to a component (see the README), and `pinup check` to the
 project's check script.
@@ -48,6 +37,8 @@ never an app, so nothing in an app's config can reach the UI. This works whateve
 with (Vite, Next, webpack, Expo), and it is the only option that runs the agents by default.
 
 ## 4. Or inside the app's own Vite server: `@zvirb/pinup-vite`
+
+The whole walk-through is in [packages/vite/README.md](../packages/vite/README.md). In short:
 
 ```ts
 // apps/web/vite.config.ts
@@ -91,3 +82,22 @@ See `examples/astro`.
 | `.pinup/base`     | Each copy's starting point, for the merge on Approve        |
 
 `pinup init` adds both to `.gitignore`. `design/comments.json` is committed: it's the review.
+
+## Before a release: from a checkout
+
+To try a change in another project before it's on npm, pack this repo and install the tarballs:
+
+```sh
+pnpm run pack   # in this repo: every package built, as .pack/*.tgz
+```
+
+```yaml
+# the project's pnpm-workspace.yaml: Pinup's packages all come from the tarballs
+overrides:
+  "@zvirb/pinup-core": file:../pinup/.pack/zvirb-pinup-core-0.1.0.tgz
+  "@zvirb/pinup-canvas": file:../pinup/.pack/zvirb-pinup-canvas-0.1.0.tgz
+  "@zvirb/pinup-tokens": file:../pinup/.pack/zvirb-pinup-tokens-0.1.0.tgz
+  "@zvirb/pinup-react": file:../pinup/.pack/zvirb-pinup-react-0.1.0.tgz
+```
+
+Then `pnpm add -D` the `cli`, `core`, adapter and `vite` tarballs the same way.

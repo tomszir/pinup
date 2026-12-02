@@ -2,6 +2,18 @@
   "name": "@zvirb/pinup-canvas",
   "version": "0.1.0",
   "description": "Pinup's canvas: the board page, its comment layer, and the Vite plugin that serves them.",
+  "keywords": [
+    "pinup",
+    "design-system",
+    "design-review",
+    "ui",
+    "components",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "canvas",
+    "vite-plugin"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomszir/pinup.git",

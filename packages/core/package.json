@@ -2,6 +2,16 @@
   "name": "@zvirb/pinup-core",
   "version": "0.1.0",
   "description": "Pinup's framework-free models: boards, renderers, review comments, config.",
+  "keywords": [
+    "pinup",
+    "design-system",
+    "design-review",
+    "ui",
+    "components",
+    "ai-agents",
+    "claude-code",
+    "codex"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tomszir/pinup.git",
