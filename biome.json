@@ -2,7 +2,15 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!**/dist", "!**/design", "!**/.astro", "!**/*.svg", "!**/tokens.css"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/design",
+      "!**/.astro",
+      "!**/*.svg",
+      "!**/tokens.css",
+      "!**/CHANGELOG.md"
+    ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" } },
