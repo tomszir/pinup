@@ -35,8 +35,9 @@ export function watch(values: Pick<Value<never>, 'on'>[], effect: () => void): v
 }
 
 function stored<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback
   try {
-    const raw = localStorage.getItem(key)
+    const raw = window.localStorage.getItem(key)
     return raw === null ? fallback : (JSON.parse(raw) as T)
   } catch {
     return fallback
@@ -46,8 +47,9 @@ function stored<T>(key: string, fallback: T): T {
 function remembered<T>(key: string, fallback: T): Value<T> {
   const v = value<T>(stored(key, fallback))
   v.on(() => {
+    if (typeof window === 'undefined') return
     try {
-      localStorage.setItem(key, JSON.stringify(v.get()))
+      window.localStorage.setItem(key, JSON.stringify(v.get()))
     } catch {}
   })
   return v
@@ -71,6 +73,9 @@ export interface Hover {
   box: { x: number; y: number; width: number; height: number }
   label: string
 }
+
+/** The `view` or `language` that lays every theme or language side by side. */
+export const ALL = 'all'
 
 /** A theme id, or `all` for every artboard in every theme. */
 export const view = remembered<string>('pinup.view', '')

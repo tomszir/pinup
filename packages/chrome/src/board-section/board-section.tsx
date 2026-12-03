@@ -1,5 +1,6 @@
 import ChevronDown from 'lucide-solid/icons/chevron-down'
 import ChevronRight from 'lucide-solid/icons/chevron-right'
+import Columns2 from 'lucide-solid/icons/columns-2'
 import FileCode from 'lucide-solid/icons/file-code'
 import { type JSX, Show } from 'solid-js'
 import styles from './board-section.module.css'
@@ -70,11 +71,32 @@ export function BoardSection(props: {
   )
 }
 
-export function BoardRow(props: { label?: string; children: JSX.Element }) {
+export function BoardRow(props: {
+  label?: string
+  comparing?: boolean
+  onCompare?: () => void
+  children: JSX.Element
+}) {
   return (
     <div data-ui="BoardRow" class={styles.row}>
-      <Show when={props.label}>
-        <span class={styles.rowLabel}>{props.label}</span>
+      <Show when={props.label || props.onCompare}>
+        <div class={styles.rowHead}>
+          <Show when={props.label}>
+            <span class={styles.rowLabel}>{props.label}</span>
+          </Show>
+          <Show when={props.onCompare}>
+            <button
+              type="button"
+              class={styles.compare}
+              aria-pressed={props.comparing ?? false}
+              title="Split current vs proposed"
+              onClick={() => props.onCompare?.()}
+            >
+              <Columns2 aria-hidden="true" />
+              Compare
+            </button>
+          </Show>
+        </div>
       </Show>
       <div class={styles.artboards}>{props.children}</div>
     </div>

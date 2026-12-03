@@ -2,14 +2,28 @@
 // each is on, what it has done, what is queued, which backends can run, which changes wait for
 // Approve. Pushed over HMR as it changes, fetched once on load.
 import { hot } from 'virtual:pinup'
-import { AGENT_EVENT, AGENT_PATH, type AgentStatus } from '@zvirb/pinup-core'
+import {
+  AGENT_EVENT,
+  AGENT_PATH,
+  type AgentSettingsPatch,
+  type AgentStatus,
+} from '@zvirb/pinup-core'
 import { createRoot, createSignal } from 'solid-js'
 
 export const agentStatus = createRoot(() => {
   const [status, setStatus] = createSignal<AgentStatus | undefined>()
-  const call = async (method: string, path = '') => {
+  const [settingsOpen, setSettingsOpen] = createSignal(false)
+  const call = async (method: string, path = '', body?: unknown) => {
     try {
-      const response = await fetch(`${AGENT_PATH}${path}`, { method })
+      const init: RequestInit =
+        body === undefined
+          ? { method }
+          : {
+              method,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            }
+      const response = await fetch(`${AGENT_PATH}${path}`, init)
       if (response.ok) setStatus((await response.json()) as AgentStatus)
     } catch {
       setStatus(undefined)
@@ -21,7 +35,12 @@ export const agentStatus = createRoot(() => {
   const backend = (name: string) => status()?.backends.find((b) => b.name === name)
   return {
     status,
+    reachable: () => status() !== undefined,
     enabled: () => status()?.enabled === true,
+    settingsOpen,
+    openSettings: () => setSettingsOpen(true),
+    toggleSettings: () => setSettingsOpen(!settingsOpen()),
+    configure: (patch: AgentSettingsPatch) => void call('POST', '/config', patch),
     /** `working`, `queued`, or nothing: where a comment stands with the agents. */
     of: (id: string): 'working' | 'queued' | undefined => {
       if (workerOn(id) !== undefined) return 'working'

@@ -30,8 +30,15 @@ export function reactNative(options: ReactNativeOptions = {}): Plugin {
     name: 'pinup:react-native',
     config: () => ({
       resolve: {
-        alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
+        alias: [
+          { find: /^react-native$/, replacement: 'react-native-web' },
+          {
+            find: /^@react-native\/assets-registry\/registry$/,
+            replacement: 'react-native-web/dist/modules/AssetRegistry/index.js',
+          },
+        ],
         extensions: EXTENSIONS,
+        dedupe: ['react', 'react-dom', 'react-native-web'],
       },
       define: {
         __DEV__: 'true',
@@ -40,6 +47,10 @@ export function reactNative(options: ReactNativeOptions = {}): Plugin {
       },
       optimizeDeps: {
         include: ['react-native-web', ...(options.include ?? [])],
+        rolldownOptions: {
+          resolve: { extensions: EXTENSIONS },
+          shimMissingExports: true,
+        },
       },
     }),
   }

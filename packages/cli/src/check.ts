@@ -11,9 +11,9 @@
 //              and the generated CSS is up to date
 //   raw        with tokens configured, UI styles use them: no literal colours, no ad-hoc radii.
 //              A line with `pinup-allow` in a comment is exempt (say why).
-import { globSync, readFileSync } from 'node:fs'
-import { relative, resolve, sep } from 'node:path'
-import { boardGlobs } from '@zvirb/pinup-core'
+import { existsSync, globSync, readFileSync } from 'node:fs'
+import { dirname, relative, resolve, sep } from 'node:path'
+import { boardGlobs, globToRegExp, isBoundaryExcluded } from '@zvirb/pinup-core'
 import { buildTokens } from '@zvirb/pinup-tokens/node'
 import type { Loaded } from './config.ts'
 
@@ -28,30 +28,39 @@ const CODE = /\.(m?[jt]sx?|astro|vue|svelte)$/
 const STYLE = /\.(css|scss|sass|less|pcss)$/
 const COMPONENT = /\.(tsx|jsx|astro|vue|svelte)$/
 
-/** The file sets `data-ui`, or passes its own name to a shell's `ui`-like prop: `ui="Team"`. */
+/** The file sets `data-ui`, RN `dataSet={{ ui: '...' }}`, or passes its name to a shell (`ui="Team"`). */
 const names = (text: string, name: string) =>
   text.includes('data-ui') ||
+  /\bdataSet\s*=\s*\{[\s\S]*?\b(?:ui|Ui)\s*:/.test(text) ||
   (name !== '' &&
-    new RegExp(`[\\s{(][\\w-]*(?:ui|Ui)=(?:"${name}"|'${name}'|\\{['"\`]${name}['"\`]\\})`).test(
+    (new RegExp(`[\\s{(][\\w-]*(?:ui|Ui)=(?:"${name}"|'${name}'|\\{['"\`]${name}['"\`]\\})`).test(
       text,
-    ))
+    ) ||
+      new RegExp(`\\b(?:ui|Ui)\\s*:\\s*(?:"${name}"|'${name}'|\`${name}\`)`).test(text)))
 const IGNORED = (name: string) => name === 'node_modules' || name === 'dist' || name.startsWith('.')
 const DEFAULT_FORBID = ['apps/*', '**/apps/*', '@*/app', '@*/app/*', '@*/web', '@*/mobile']
-
-function toRegExp(glob: string): RegExp {
-  const pattern = glob
-    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replace(/\*\*\//g, '(?:.*/)?')
-    .replace(/\*\*/g, '.*')
-    .replace(/\*/g, '[^/]*')
-  return new RegExp(`^${pattern}$`)
-}
+const RESOLVE_SUFFIXES = [
+  '',
+  '.ts',
+  '.tsx',
+  '.mts',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '/index.ts',
+  '/index.tsx',
+  '/index.js',
+]
 
 const RAW_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/gi
 const RAW_RADIUS = /border-(?:[a-z-]*-)?radius\s*:\s*([^;]+)/g
 
 /** Literal colours and radii in a stylesheet, outside comments and `pinup-allow` lines. */
-export function rawValues(text: string): { index: number; message: string }[] {
+export function rawValues(
+  text: string,
+  options: { prefix?: string | undefined; checkRadius?: boolean | undefined } = {},
+): { index: number; message: string }[] {
+  const prefix = options.prefix ?? '<prefix>'
   const found: { index: number; message: string }[] = []
   const stripped = text.replace(/\/\*[\s\S]*?\*\//g, (c) =>
     c.includes('pinup-allow') ? c : ' '.repeat(c.length),
@@ -65,17 +74,19 @@ export function rawValues(text: string): { index: number; message: string }[] {
     if (allowed(match.index)) continue
     found.push({
       index: match.index,
-      message: `Literal colour ${match[0]}… Use a colour token (var(--<prefix>-color-*)): it is contrast-checked, a literal is not.`,
+      message: `Literal colour ${match[0]}… Use a colour token (var(--${prefix}-*)): it is contrast-checked, a literal is not.`,
     })
   }
-  for (const match of stripped.matchAll(RAW_RADIUS)) {
-    const value = match[1]?.trim() ?? ''
-    if (allowed(match.index) || /^(0|inherit|initial|unset|var\(|calc\(|max\(|min\()/.test(value))
-      continue
-    found.push({
-      index: match.index,
-      message: `Radius ${value}: use the radius scale (var(--<prefix>-radius-sm|md|lg|full)), or calc() it from one for a nested corner.`,
-    })
+  if (options.checkRadius !== false) {
+    for (const match of stripped.matchAll(RAW_RADIUS)) {
+      const value = match[1]?.trim() ?? ''
+      if (allowed(match.index) || /^(0|inherit|initial|unset|var\(|calc\(|max\(|min\()/.test(value))
+        continue
+      found.push({
+        index: match.index,
+        message: `Radius ${value}: use the radius scale (var(--${prefix}-radius-sm|md|lg|full)), or calc() it from one for a nested corner.`,
+      })
+    }
   }
   return found
 }
@@ -96,16 +107,36 @@ function packageOf(file: string, roots: string[]): string | undefined {
     .sort((a, b) => b.length - a.length)[0]
 }
 
+/** Nearest enclosing directory with a `package.json`, stopping at `projectRoot`. */
+function nearestPackage(from: string, projectRoot: string): string {
+  for (let dir = resolve(from); ; dir = dirname(dir)) {
+    if (existsSync(resolve(dir, 'package.json')) || dir === projectRoot || dirname(dir) === dir) {
+      return dir
+    }
+  }
+}
+
+/** Candidate project-relative paths for a resolved import target (handling extensionless imports). */
+function candidateRelPaths(target: string, root: string): string[] {
+  const base = relative(root, target).replaceAll('\\', '/')
+  const found = RESOLVE_SUFFIXES.filter(
+    (suffix) => suffix !== '' && existsSync(`${target}${suffix}`),
+  ).map((suffix) => `${base}${suffix}`)
+  return [base, ...found]
+}
+
 export function check({ config, root }: Loaded): Problem[] {
   const problems: Problem[] = []
   const { boundary } = config
   const uiRoots = boundary.ui.map((dir) => resolve(root, dir))
-  const forbid = [...DEFAULT_FORBID, ...(boundary.forbid ?? [])].map(toRegExp)
+  const forbid = [...DEFAULT_FORBID, ...(boundary.forbid ?? [])].map(globToRegExp)
+  const allow = (boundary.allow ?? []).map(globToRegExp)
   const rel = (path: string) => relative(root, path).replaceAll('\\', '/')
 
   for (const dir of uiRoots) {
     const files = globSync('**/*', { cwd: dir, exclude: IGNORED }).map((f) => resolve(dir, f))
     for (const path of files) {
+      if (isBoundaryExcluded(rel(path), boundary)) continue
       const isCode = CODE.test(path)
       const isStyle = STYLE.test(path)
       if (!isCode && !isStyle) continue
@@ -117,7 +148,16 @@ export function check({ config, root }: Loaded): Problem[] {
         const line = lineOf(text, match.index)
         if (specifier.startsWith('.')) {
           const target = resolve(path, '..', specifier)
-          if (packageOf(target, uiRoots) !== dir) {
+          const targetUi = packageOf(target, uiRoots)
+          const samePackageUi =
+            targetUi !== undefined &&
+            (targetUi === dir || nearestPackage(targetUi, root) === nearestPackage(dir, root))
+          const allowedOutside =
+            allow.length > 0 &&
+            candidateRelPaths(target, root).some((candidate) =>
+              allow.some((re) => re.test(candidate)),
+            )
+          if (!samePackageUi && !allowedOutside) {
             problems.push({
               rule: 'boundary',
               file: rel(path),
@@ -151,7 +191,10 @@ export function check({ config, root }: Loaded): Problem[] {
       }
 
       if (config.tokens !== undefined && isStyle && resolve(root, config.tokens.css) !== path) {
-        for (const raw of rawValues(text)) {
+        for (const raw of rawValues(text, {
+          prefix: config.tokens.prefix,
+          checkRadius: config.tokens.contract !== 'custom',
+        })) {
           problems.push({
             rule: 'raw',
             file: rel(path),
@@ -196,6 +239,7 @@ export function check({ config, root }: Loaded): Problem[] {
     (path) => !nested.some((dir) => path.startsWith(dir + sep)),
   )
   for (const path of boards) {
+    if (isBoundaryExcluded(rel(path), boundary)) continue
     if (packageOf(path, uiRoots) === undefined) {
       problems.push({
         rule: 'boards',

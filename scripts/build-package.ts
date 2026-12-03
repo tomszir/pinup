@@ -5,7 +5,7 @@
 //
 //   node ../../scripts/build-package.ts            (from a package, via its `prepack`)
 import { spawnSync } from 'node:child_process'
-import { cpSync, globSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 const dir = process.cwd()
@@ -22,7 +22,7 @@ writeFileSync(
     extends: join(repo, 'tsconfig.build.json'),
     compilerOptions: { rootDir: 'src', outDir: 'dist', types: ['node', 'vite/client'] },
     include: ['src/**/*.ts'],
-    exclude: ['src/**/*.test.ts', 'src/client/**'],
+    exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/client/**'],
   }),
 )
 const tsc = spawnSync(
@@ -36,8 +36,16 @@ const tsc = spawnSync(
 rmSync(config)
 if (tsc.status !== 0) process.exit(tsc.status ?? 1)
 
-for (const file of globSync('src/**/*.astro', { cwd: dir })) {
+for (const file of globSync(['src/**/*.astro', 'src/**/*.d.ts'], { cwd: dir })) {
   const target = join(out, file.slice('src/'.length))
   mkdirSync(dirname(target), { recursive: true })
   cpSync(join(dir, file), target)
+}
+
+if (globSync('src/data-set.d.ts', { cwd: dir }).length > 0) {
+  const indexDts = join(out, 'index.d.ts')
+  writeFileSync(
+    indexDts,
+    `/// <reference path="./data-set.d.ts" />\n${readFileSync(indexDts, 'utf8')}`,
+  )
 }

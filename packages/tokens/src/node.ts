@@ -37,5 +37,8 @@ export function buildTokens(
       writeFileSync(path, text)
     }
   }
-  return { problems: validate(tokens), changed }
+  return {
+    problems: validate(tokens, { contract: options.contract, roles: options.roles }),
+    changed,
+  }
 }

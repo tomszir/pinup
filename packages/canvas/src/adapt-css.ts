@@ -185,9 +185,9 @@ export function scopeSelectors(list: string): string {
   return out.join(', ')
 }
 
-/** A whole stylesheet, adapted for the canvas. Idempotent: adapting twice changes nothing more. */
+/** A whole stylesheet, adapted for the canvas. Idempotent, and empty sheets stay empty. */
 export function adaptCss(css: string): string {
-  if (css.startsWith(ADAPTED)) return css
+  if (css.trim() === '' || css.startsWith(ADAPTED)) return css
   return `${ADAPTED}\n${walk(css, 'rules')}`
 }
 

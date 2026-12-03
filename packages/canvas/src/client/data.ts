@@ -2,7 +2,9 @@
 // and which themes and languages are on screen.
 import * as initial from 'virtual:pinup'
 import type { Locale, Theme } from '@zvirb/pinup-core'
-import { language, value, view } from './state.ts'
+import { ALL, language, value, view } from './state.ts'
+
+export { ALL }
 
 export type Loaded = Pick<
   typeof initial,
@@ -17,9 +19,6 @@ export const current = value<Loaded>({
   tokenProblems: initial.tokenProblems,
   branches: initial.branches ?? [],
 })
-
-/** The `view` or `language` that lays every theme or language side by side. */
-export const ALL = 'all'
 
 const config = () => current.get().config
 

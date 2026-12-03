@@ -19,5 +19,11 @@
     "types": ["node", "vite/client"]
   },
   "include": ["packages/*/src/**/*.ts", "scripts/**/*.ts"],
-  "exclude": ["node_modules", "**/node_modules", "packages/chrome", "packages/canvas/src/client"]
+  "exclude": [
+    "node_modules",
+    "**/node_modules",
+    "packages/chrome",
+    "packages/canvas/src/client",
+    "packages/*/src/**/*.d.ts"
+  ]
 }

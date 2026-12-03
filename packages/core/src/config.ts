@@ -7,6 +7,16 @@ export interface Boundary {
   /** Directories (relative to the project root) that hold the shared UI and its boards. */
   ui: string[]
   /**
+   * Files or directories skipped by `pinup check` and default board discovery, as globs relative
+   * to the project root (or to a `ui` directory), e.g. `['apps/app/src/features/widget/**']`.
+   */
+  exclude?: string[]
+  /**
+   * Files outside `boundary.ui` that relative imports from UI code may reach, as globs relative to
+   * the project root, e.g. `['apps/app/src/platform/*\/*.ts']` for pure platform contracts.
+   */
+  allow?: string[]
+  /**
    * Import specifiers UI code must never use: app code, routers, data layers. Globs with `*`.
    * Default: `['apps/*', '**\/apps/*']` plus whatever you add.
    */
@@ -24,6 +34,17 @@ export interface Boundary {
   dataUi?: boolean | { exempt?: string[] }
 }
 
+export type TokenRole = 'surface' | 'fill' | 'text' | 'edge' | 'decor' | 'on'
+
+export interface TokenRoleInput {
+  role: TokenRole
+  /** For a fill: the colour that goes on it. For an `on` colour: the fill it goes on. */
+  pair?: string
+  /** For a surface: the surfaces it is placed on. */
+  over?: string[]
+  description?: string
+}
+
 export interface TokensConfig {
   /** The DTCG tokens.json, relative to the project root. */
   source: string
@@ -33,6 +54,16 @@ export interface TokensConfig {
   native?: string
   /** `--<prefix>-color-ink`. Short and the project's own: `chirp`, `kk`, `nb`. */
   prefix: string
+  /**
+   * `'pinup'` (default) requires Pinup's full scale, type and colour contract. `'custom'` checks
+   * contrast pairings, surface steps and the 12px type floor on a project's own token names.
+   */
+  contract?: 'pinup' | 'custom'
+  /**
+   * Maps colour token names (e.g. `background`, `foreground`, `primary`) to contrast roles so a
+   * project's own tokens are pair-checked without editing tokens.json.
+   */
+  roles?: Record<string, TokenRole | TokenRoleInput>
 }
 
 export interface PinupConfig {
@@ -80,7 +111,21 @@ export interface PinupConfig {
   port?: number
 }
 
-export const defineConfig = (config: PinupConfig): PinupConfig => config
+export interface PinupConfigInput extends Omit<PinupConfig, 'name' | 'themes' | 'boundary'> {
+  /** Defaults to package.json's name, or the folder name. */
+  name?: string
+  /** Defaults to Light and Dark (`[data-theme]`). */
+  themes?: Theme[]
+  /** Defaults to `packages/ui/src` (monorepo) or `src/components` (single app). */
+  boundary?: Partial<Boundary>
+}
+
+export const defineConfig = (config: PinupConfigInput = {}): PinupConfigInput => config
+
+export const DEFAULT_THEMES: Theme[] = [
+  { id: 'light', label: 'Light', attributes: { 'data-theme': 'light' } },
+  { id: 'dark', label: 'Dark', attributes: { 'data-theme': 'dark' } },
+]
 
 export const DEFAULT_DEVICES: Record<string, Device> = {
   desktop: { width: 1280, height: 860 },
@@ -121,6 +166,38 @@ export function clientConfig(config: PinupConfig): ClientConfig {
 
 export function boardGlobs(config: PinupConfig): string[] {
   return config.boards ?? config.boundary.ui.map((dir) => `${dir.replace(/\/$/, '')}/**/*.pinup.*`)
+}
+
+/** Turns a simple path glob (`*`, `**`, `/**`) into a full-path RegExp. */
+export function globToRegExp(glob: string): RegExp {
+  const trimmed = glob.replaceAll('\\', '/').replace(/\/+$/, '')
+  const pattern = trimmed
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*\//g, '(?:.*/)?')
+    .replace(/\/\*\*/g, '(?:/.*)?')
+    .replace(/\*\*/g, '.*')
+    .replace(/\*/g, '[^/]*')
+  return new RegExp(`^${pattern}$`)
+}
+
+/** Whether a project-relative path (e.g. `apps/app/src/features/widget/a.tsx`) matches `boundary.exclude`. */
+export function isBoundaryExcluded(relPath: string, boundary: Boundary): boolean {
+  const patterns = boundary.exclude
+  if (patterns === undefined || patterns.length === 0) return false
+  const norm = relPath.replaceAll('\\', '/').replace(/^\/+/, '')
+  const candidates = [norm]
+  for (const uiDir of boundary.ui) {
+    const prefix = `${uiDir.replaceAll('\\', '/').replace(/\/+$/, '')}/`
+    if (norm.startsWith(prefix)) candidates.push(norm.slice(prefix.length))
+  }
+  return patterns.some((raw) => {
+    const clean = raw.replaceAll('\\', '/').replace(/\/+$/, '')
+    const re = globToRegExp(clean)
+    return candidates.some(
+      (candidate) =>
+        re.test(candidate) || (!clean.includes('*') && candidate.startsWith(`${clean}/`)),
+    )
+  })
 }
 
 /** The CSS selector a theme's tokens go under: its attributes, e.g. `[data-theme="dark"]`. */

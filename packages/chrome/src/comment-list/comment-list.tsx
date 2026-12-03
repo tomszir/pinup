@@ -90,7 +90,7 @@ export function CommentList(props: {
         </ol>
       </Show>
       <Show when={props.footnote}>
-        <p class={styles.foot}>{props.footnote}</p>
+        <footer class={styles.foot}>{props.footnote}</footer>
       </Show>
     </section>
   )

@@ -79,10 +79,41 @@ button.source:hover {
   display: grid;
   gap: calc(var(--pu-space-2) * var(--pc-board-scale, 1));
 }
+.row-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--pu-space-3) * var(--pc-board-scale, 1));
+  align-items: center;
+}
 .row-label {
   color: var(--pu-color-ink-2);
   font-weight: var(--pu-type-label-weight);
   font-size: calc(var(--pu-type-label-size) * var(--pc-board-scale, 1));
+}
+.compare {
+  display: inline-flex;
+  gap: calc(var(--pu-space-1) * var(--pc-board-scale, 1));
+  align-items: center;
+  min-height: calc(var(--pu-size-control-sm) * var(--pc-board-scale, 1));
+  padding: 0 calc(var(--pu-space-2) * var(--pc-board-scale, 1));
+  border-radius: var(--pu-radius-full);
+  background: var(--pu-color-surface);
+  color: var(--pu-color-agent-ink);
+  font-weight: var(--pu-type-label-weight);
+  font-size: calc(var(--pu-type-caption-size) * var(--pc-board-scale, 1));
+  box-shadow: 0 0 0 1px var(--pu-color-line);
+}
+.compare:hover {
+  background: var(--pu-color-agent-tint);
+}
+.compare[aria-pressed="true"] {
+  background: var(--pu-color-agent);
+  color: var(--pu-color-on-agent);
+  box-shadow: none;
+}
+.compare svg {
+  width: 1.1em;
+  height: 1.1em;
 }
 .artboards {
   display: flex;

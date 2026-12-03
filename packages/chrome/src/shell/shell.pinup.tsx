@@ -6,6 +6,7 @@ import { CommentList } from '../comment-list/comment-list.tsx'
 import { Composer } from '../composer/composer.tsx'
 import { Cursor } from '../cursor/cursor.tsx'
 import {
+  commandItems,
   commentFilters,
   issues,
   minimap,
@@ -71,7 +72,7 @@ function Canvas(props: { state: State }) {
         />
       }
       minimap={<Minimap {...minimap} />}
-      scrim={is('jump') ? <CommandBar /> : undefined}
+      scrim={is('jump') ? <CommandBar query="feed" items={commandItems} /> : undefined}
     >
       <div style={{ display: 'grid', gap: 'var(--pu-space-4)', padding: '88px 0 0 300px' }}>
         <GroupTitle name="Screens" />
@@ -87,6 +88,7 @@ function Canvas(props: { state: State }) {
               size="1280 × 860"
               width={430}
               height={290}
+              onPlay={() => {}}
               selected={is('commenting', 'drafting')}
               raised={is('commenting', 'drafting')}
               overlay={
@@ -125,7 +127,7 @@ function Canvas(props: { state: State }) {
             >
               <MiniScreen kind="feed-desktop" />
             </Artboard>
-            <Artboard title="Mobile" size="390 × 844" width={140} height={290}>
+            <Artboard title="Mobile" size="390 × 844" width={140} height={290} onPlay={() => {}}>
               <MiniScreen kind="feed-mobile" />
             </Artboard>
             <Artboard
@@ -134,6 +136,7 @@ function Canvas(props: { state: State }) {
               size="390 × 844"
               width={140}
               height={290}
+              onPlay={() => {}}
               overlay={
                 <>
                   <span style={{ left: '96px', top: '120px' }}>
@@ -153,6 +156,7 @@ function Canvas(props: { state: State }) {
               size="390 × 844"
               width={140}
               height={290}
+              onPlay={() => {}}
               overlay={
                 <span style={{ left: '110px', top: '250px' }}>
                   {composer && <Pin state={composer.state} number={composer.number} />}

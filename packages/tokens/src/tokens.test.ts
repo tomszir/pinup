@@ -82,6 +82,66 @@ describe('validate', () => {
   })
 })
 
+describe('validate (custom contract)', () => {
+  const customTree = {
+    font: {
+      size: {
+        $type: 'dimension',
+        xs: { $value: '12px' },
+        base: { $value: '16px' },
+      },
+    },
+    theme: {
+      light: {
+        $type: 'color',
+        background: { $value: '#ffffff' },
+        card: { $value: '#f4f4f5' },
+        foreground: { $value: '#18181b' },
+        'muted-foreground': { $value: '#52525b' },
+        border: { $value: '#71717a' },
+        primary: { $value: '#2563eb' },
+        'primary-foreground': { $value: '#ffffff' },
+      },
+      dark: {
+        $type: 'color',
+        background: { $value: '#09090b' },
+        card: { $value: '#18181b' },
+        foreground: { $value: '#fafafa' },
+        'muted-foreground': { $value: '#a1a1aa' },
+        border: { $value: '#71717a' },
+        primary: { $value: '#60a5fa' },
+        'primary-foreground': { $value: '#09090b' },
+      },
+    },
+  }
+
+  const roles = {
+    background: 'surface' as const,
+    card: { role: 'surface' as const, over: ['background'] },
+    foreground: 'text' as const,
+    'muted-foreground': 'text' as const,
+    border: 'edge' as const,
+    primary: { role: 'fill' as const, pair: 'primary-foreground' },
+    'primary-foreground': { role: 'on' as const, pair: 'primary' },
+  }
+
+  it('validates a Shadcn-style palette with mapped roles and no Pinup scales', () => {
+    expect(validate(parse(customTree), { contract: 'custom', roles })).toEqual([])
+  })
+
+  it('enforces 4.5:1 text contrast, surface steps and the 12px font floor on custom tokens', () => {
+    const broken = structuredClone(customTree)
+    broken.theme.light['muted-foreground'].$value = '#a1a1aa'
+    broken.theme.dark.card.$value = '#0a0a0c'
+    broken.font.size.xs.$value = '10px'
+    const problems = validate(parse(broken), { contract: 'custom', roles })
+    const messages = problems.map((p) => p.message).join('\n')
+    expect(messages).toMatch(/color\.muted-foreground on color\.background: .*needs 4\.5:1/)
+    expect(messages).toMatch(/color\.card over color\.background .*disappears into it/)
+    expect(messages).toMatch(/font\.size\.xs is 10px; nothing goes below 12px/)
+  })
+})
+
 describe('toCss', () => {
   it('scopes theme colours to their selector and follows aliases with var()', () => {
     const css = toCss(parse(starter()), {

@@ -16,10 +16,11 @@ finish, is its own guide: [packages/vite/README.md](../packages/vite/README.md).
 ## 2. Set it up
 
 ```sh
-pinup init react           # pinup.config.ts, design/, a starter styles.css, .gitignore
-pinup tokens               # tokens.json -> CSS
-pinup agents >> AGENTS.md  # the review loop and design rules, for agents
-pinup doctor               # which agent CLIs can run here
+pinup init react             # pinup.config.ts, design/, a starter styles.css, .gitignore
+pinup init react --existing  # skip tokens.json and styles.css when you already have a design system
+pinup tokens                 # tokens.json -> CSS (when using tokens)
+pinup agents >> AGENTS.md    # the review loop and design rules, for agents
+pinup doctor                 # which agent CLIs can run here
 ```
 
 `pinup init` fits the project: the UI in `packages/ui/src` when there's a `packages/ui`, else

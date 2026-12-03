@@ -1,7 +1,7 @@
 import { defineBoard } from '@zvirb/pinup-solid'
 import { createSignal } from 'solid-js'
 import { CommandBar } from '../command-bar/command-bar.tsx'
-import { minimap, outline } from '../fixtures.ts'
+import { commandItems, minimap, outline } from '../fixtures.ts'
 import { Flow } from '../flow/flow.tsx'
 import { Minimap } from '../minimap/minimap.tsx'
 import { Outline } from './outline.tsx'
@@ -60,7 +60,7 @@ export default defineBoard({
       width: 620,
       render: () => (
         <div style={pad}>
-          <CommandBar />
+          <CommandBar query="feed" items={commandItems} />
         </div>
       ),
     },

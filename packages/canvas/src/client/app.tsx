@@ -3,6 +3,7 @@
 
 import {
   Button,
+  CommandBar,
   CommentList,
   Minimap,
   Outline,
@@ -17,10 +18,12 @@ import { agentStatus } from './agent.ts'
 import { AgentNote } from './agent-note.tsx'
 import { type Board, createBoard } from './board.ts'
 import { checks } from './checks.ts'
+import { buildCommands, type ComponentHit, filterCommands, scanComponents } from './commands.ts'
 import { ALL, current, cycleLanguage, ensureView, type Loaded, themeLabels } from './data.ts'
 import { measure, type Picture } from './map.ts'
 import { Play } from './play.tsx'
 import {
+  collapsed,
   commenting,
   draft,
   hadCamera,
@@ -52,20 +55,106 @@ export function App() {
   const [filter, setFilter] = createSignal('')
   const [active, setActive] = createSignal<string>()
   const [layout, setLayout] = createSignal(0)
+  const [jumpOpen, setJumpOpen] = createSignal(false)
+  const [jumpQuery, setJumpQuery] = createSignal('')
+  const [jumpActive, setJumpActive] = createSignal(0)
+  const [components, setComponents] = createSignal<ComponentHit[]>([])
 
   const config = () => live.current().config
   const open = () => live.file().comments.filter((c) => c.status === 'open')
   const resolvedCount = () => live.file().comments.filter((c) => c.status === 'resolved').length
 
+  const unfoldBoard = (boardId: string) => {
+    const found = live.current().boards.find((b) => b.id === boardId)
+    const group = found?.board.group ?? 'Boards'
+    if (collapsed.get().includes(group)) {
+      collapsed.set((list) => list.filter((name) => name !== group))
+      return true
+    }
+    return false
+  }
+
   const fly = (comment: DesignComment) => {
     const { board: id, artboard, theme, x, y } = comment.anchor
-    const frames = [...world.querySelectorAll<HTMLElement>(`[data-artboard="${id}/${artboard}"]`)]
-    const frame = frames.find((f) => f.dataset['artboardTheme'] === theme) ?? frames[0]
-    if (frame !== undefined) board()?.focus(frame, x, y)
+    const unfolded = unfoldBoard(id)
+    const go = () => {
+      const frames = [...world.querySelectorAll<HTMLElement>(`[data-artboard="${id}/${artboard}"]`)]
+      const frame = frames.find((f) => f.dataset['artboardTheme'] === theme) ?? frames[0]
+      if (frame !== undefined) board()?.focus(frame, x, y)
+    }
+    if (unfolded) requestAnimationFrame(go)
+    else go()
   }
   const reveal = (selector: string) => {
     const element = world.querySelector<HTMLElement>(selector)
     if (element !== null) board()?.reveal(element)
+  }
+
+  const openJump = () => {
+    setComponents(scanComponents(world, live.current().boards))
+    setJumpQuery('')
+    setJumpActive(0)
+    setJumpOpen(true)
+  }
+  const closeJump = () => setJumpOpen(false)
+
+  const commandItems = createMemo(() =>
+    filterCommands(
+      buildCommands({
+        config: config(),
+        boards: live.current().boards,
+        comments: live.file().comments,
+        components: components(),
+        mode: live.mode(),
+      }),
+      jumpQuery(),
+    ),
+  )
+
+  const runCommand = (id: string) => {
+    closeJump()
+    const [kind, rest = ''] = id.split(':', 2)
+    if (kind === 'board') {
+      setActive(rest)
+      const unfolded = unfoldBoard(rest)
+      const go = () => reveal(`[data-board="${rest}"]`)
+      if (unfolded) requestAnimationFrame(go)
+      else go()
+    } else if (kind === 'artboard') {
+      const boardId = rest.split('/')[0] ?? rest
+      setActive(boardId)
+      const unfolded = unfoldBoard(boardId)
+      const go = () => reveal(`[data-artboard="${rest}"]`)
+      if (unfolded) requestAnimationFrame(go)
+      else go()
+    } else if (kind === 'comment') {
+      const comment = live.file().comments.find((c) => c.id === rest)
+      if (comment === undefined) return
+      if (comment.status === 'resolved') showResolved.set(true)
+      panelOpen.set(true)
+      openId.set(rest)
+      fly(comment)
+    } else if (kind === 'component') {
+      const hit = components().find((c) => c.name === rest)
+      if (hit !== undefined) reveal(hit.selector)
+    } else if (kind === 'theme') {
+      view.set(rest)
+    } else if (kind === 'locale') {
+      language.set(rest)
+    } else if (id === 'action:fit') {
+      board()?.fit()
+    } else if (id === 'action:comment') {
+      commenting.set(!commenting.get())
+    } else if (id === 'action:checks') {
+      checks.toggle()
+    } else if (id === 'action:mode') {
+      mode.set(mode.get() === 'light' ? 'dark' : 'light')
+    } else if (id === 'action:panel') {
+      panelOpen.set(!panelOpen.get())
+    } else if (id === 'action:agent') {
+      panelOpen.set(true)
+      agentStatus.openSettings()
+    }
   }
 
   const outline = createMemo((): OutlineGroup[] =>
@@ -102,6 +191,25 @@ export function App() {
     onCleanup(() => resized.disconnect())
 
     const keydown = (event: KeyboardEvent) => {
+      if (
+        playing.get() === null &&
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === 'k'
+      ) {
+        event.preventDefault()
+        if (jumpOpen()) closeJump()
+        else openJump()
+        return
+      }
+      if (jumpOpen()) {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          closeJump()
+        }
+        return
+      }
       if (typing(event.target)) return
       // Played, the page has the keyboard: only Esc (and C, outside it) are the canvas's.
       if (playing.get() !== null) {
@@ -197,6 +305,24 @@ export function App() {
       <div class="pu-behind" inert={live.playing() !== null}>
         <Shell
           commenting={live.commenting()}
+          onDismiss={closeJump}
+          scrim={
+            jumpOpen() ? (
+              <CommandBar
+                query={jumpQuery()}
+                items={commandItems()}
+                active={jumpActive()}
+                autofocus
+                onQuery={(q) => {
+                  setJumpQuery(q)
+                  setJumpActive(0)
+                }}
+                onActive={setJumpActive}
+                onPick={runCommand}
+                onClose={closeJump}
+              />
+            ) : undefined
+          }
           toolbar={
             <Toolbar
               name={config().name}
@@ -221,6 +347,7 @@ export function App() {
               failing={checks.failing()}
               checking={checks.open()}
               onChecks={checks.toggle}
+              onJump={openJump}
               zoom={live.camera().zoom}
               onZoomIn={() => board()?.zoomBy(1.25)}
               onZoomOut={() => board()?.zoomBy(1 / 1.25)}
@@ -300,7 +427,7 @@ export function App() {
                   )
                 }
                 footnote={
-                  agentStatus.enabled() ? (
+                  agentStatus.reachable() ? (
                     <AgentNote />
                   ) : (
                     <>

@@ -1,6 +1,6 @@
 // Plain React Native. No DOM, no CSS: StyleSheet and core components only. On the canvas
-// `react-native` is react-native-web; in the app it is React Native itself. RN has no data-ui
-// attribute, so the root carries it as `dataSet` (react-native-web turns it into data-ui).
+// `react-native` is react-native-web; in the app it is React Native itself. The root names itself
+// via `dataSet={{ ui: 'StatCard' }}`.
 import { StyleSheet, Text, View } from 'react-native'
 
 export interface Palette {
@@ -11,14 +11,13 @@ export interface Palette {
 }
 
 export const palettes: Record<'light' | 'dark', Palette> = {
-  light: { bg: '#ffffff', ink: '#17171a', muted: '#6a6a70', accent: '#0f8a5f' },
+  light: { bg: '#ffffff', ink: '#17171a', muted: '#6a6a70', accent: '#0d7c55' },
   dark: { bg: '#151517', ink: '#f0f0ee', muted: '#a0a0a6', accent: '#4fd1a1' },
 }
 
 export function StatCard(props: { label: string; value: string; delta: string; palette: Palette }) {
   const { palette } = props
   return (
-    // @ts-expect-error dataSet is react-native-web only; native ignores it.
     <View dataSet={{ ui: 'StatCard' }} style={[styles.card, { backgroundColor: palette.bg }]}>
       <Text style={[styles.label, { color: palette.muted }]}>{props.label}</Text>
       <Text style={[styles.value, { color: palette.ink }]}>{props.value}</Text>

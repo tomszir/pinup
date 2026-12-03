@@ -13,6 +13,7 @@ export function Shell(props: {
   minimap?: JSX.Element
   /** Over everything, dimming the board: ⌘K. */
   scrim?: JSX.Element
+  onDismiss?: () => void
   commenting?: boolean
   children: JSX.Element
 }) {
@@ -34,7 +35,16 @@ export function Shell(props: {
         <div class={styles.minimap}>{props.minimap}</div>
       </Show>
       <Show when={props.scrim}>
-        <div class={styles.scrim}>{props.scrim}</div>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop click dismisses the dialog; Esc handles keyboard */}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: Esc on the dialog handles keyboard dismissal */}
+        <div
+          class={styles.scrim}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) props.onDismiss?.()
+          }}
+        >
+          {props.scrim}
+        </div>
       </Show>
     </div>
   )

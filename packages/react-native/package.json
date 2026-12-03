@@ -27,7 +27,10 @@
     "node": ">=22.18"
   },
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./src/types.d.ts",
+      "default": "./src/index.ts"
+    },
     "./vite": "./src/vite.ts"
   },
   "files": [
@@ -58,8 +61,14 @@
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18",
+    "react-native": "*",
     "react-native-web": ">=0.19",
     "vite": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "vite": "8.3.8"

@@ -3,7 +3,7 @@
 
 import { BoardRow, BoardSection, GroupTitle } from '@zvirb/pinup-chrome'
 import type { Locale, Theme } from '@zvirb/pinup-core'
-import { createMemo, For, Show } from 'solid-js'
+import { createMemo, createSignal, For, Show } from 'solid-js'
 import { type BranchView, shownLocales, shownThemes } from './data.ts'
 import { openInEditor } from './editor.ts'
 import { LiveArtboard } from './live-artboard.tsx'
@@ -36,13 +36,26 @@ export const toggleGroup = (name: string) =>
   collapsed.set((list) => (list.includes(name) ? list.filter((n) => n !== name) : [...list, name]))
 
 /** One row of a board's artboards: the project's, or a worker branch's proposal for them. */
-function Row(props: { loaded: LoadedBoard; row: RowSpec; branch?: BranchView }) {
+function Row(props: {
+  loaded: LoadedBoard
+  row: RowSpec
+  branch?: BranchView
+  baseline?: LoadedBoard
+}) {
+  const [comparing, setComparing] = createSignal(false)
+  const [split, setSplit] = createSignal(50)
   const label = () =>
     [props.branch === undefined ? '' : `Proposed in ${props.branch.label}`, props.row.label]
       .filter(Boolean)
       .join(' · ')
+  const canCompare = () => props.branch !== undefined && props.baseline !== undefined
   return (
-    <BoardRow {...(label() ? { label: label() } : {})}>
+    <BoardRow
+      {...(label() ? { label: label() } : {})}
+      {...(canCompare()
+        ? { comparing: comparing(), onCompare: () => setComparing(!comparing()) }
+        : {})}
+    >
       <For each={props.loaded.board.artboards}>
         {(artboard) => (
           <LiveArtboard
@@ -51,6 +64,9 @@ function Row(props: { loaded: LoadedBoard; row: RowSpec; branch?: BranchView }) 
             theme={props.row.theme}
             locale={props.row.locale}
             branch={props.branch?.id}
+            baseline={comparing() ? props.baseline : undefined}
+            split={comparing() ? split() : undefined}
+            onSplit={setSplit}
           />
         )}
       </For>
@@ -127,7 +143,12 @@ export function World() {
                             <Row loaded={loaded} row={row} />
                             <For each={proposals(loaded.id)}>
                               {([branch, proposed]) => (
-                                <Row loaded={proposed} row={row} branch={branch} />
+                                <Row
+                                  loaded={proposed}
+                                  baseline={loaded}
+                                  row={row}
+                                  branch={branch}
+                                />
                               )}
                             </For>
                           </>

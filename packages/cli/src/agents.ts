@@ -60,7 +60,7 @@ Never resolve a comment without saying what changed. Never delete comments.
 - Scope theme tokens to the theme attributes (\`${theme}\`), never only \`:root\`.
 - A new component gets a \`<name>${boardExtension(loaded)}\` board next to it, showing each variant and state.
 ${tokenRule}${locales}${
-  tokens === undefined
+  tokens === undefined || tokens.contract === 'custom'
     ? ''
     : `
 ${rules()

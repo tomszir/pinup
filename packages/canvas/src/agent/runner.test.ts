@@ -245,4 +245,32 @@ describe('the canvas agents, in copies', () => {
     expect(agent.status().proposals).toEqual([])
     agent.close()
   })
+
+  it('reconfigures backend, mode, slots and enabled state live without restarting', async () => {
+    const { commentsFile, agent, codex } = setup({ enabled: false })
+    agent.sync()
+    expect(agent.status().enabled).toBe(false)
+    expect(agent.status().queue).toEqual([])
+
+    await agent.configure({
+      enabled: true,
+      backend: 'codex',
+      send: 'new',
+      isolation: 'worktree',
+      maxAgents: 2,
+    })
+    expect(agent.status()).toMatchObject({
+      enabled: true,
+      backend: 'codex',
+      isolation: 'worktree',
+      maxAgents: 2,
+    })
+    await settle(() => repliesOf(commentsFile, 0).length === 1)
+    expect(repliesOf(commentsFile, 0)[0]?.agent).toBe('Agent 1 · Codex')
+    expect(codex.opened.length).toBeGreaterThanOrEqual(1)
+
+    await agent.configure({ enabled: false })
+    expect(agent.status().enabled).toBe(false)
+    agent.close()
+  })
 })

@@ -1,5 +1,5 @@
 .command {
-  width: 560px;
+  width: min(560px, calc(100cqw - var(--pu-space-6)));
   overflow: hidden;
   border-radius: var(--pu-radius-lg);
   background: var(--pu-color-surface);
@@ -12,11 +12,27 @@
   height: var(--pu-size-target);
   padding: 0 var(--pu-space-4);
   border-bottom: 1px solid var(--pu-color-line);
+  color: var(--pu-color-ink-2);
+}
+.input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--pu-color-ink);
   font: var(--pu-font-heading);
+  font-size: 16px;
   font-weight: var(--pu-type-body-weight);
 }
-.input kbd {
-  margin-left: auto;
+.input input::placeholder {
+  color: var(--pu-color-ink-3);
+}
+.input kbd,
+.shortcut {
+  flex: none;
   padding: 0 var(--pu-space-1);
   border: 1px solid var(--pu-color-line-strong);
   border-radius: var(--pu-radius-sm);
@@ -27,29 +43,55 @@
 .results {
   display: grid;
   gap: 2px;
+  max-height: 360px;
   margin: 0;
   padding: var(--pu-space-1);
+  overflow-y: auto;
   list-style: none;
 }
 .result {
   display: grid;
-  grid-template-columns: 88px 1fr;
+  grid-template-columns: 88px 1fr auto;
   gap: 0 var(--pu-space-3);
+  align-items: center;
+  width: 100%;
+  min-height: var(--pu-size-control);
   padding: var(--pu-space-2) var(--pu-space-3);
   border-radius: var(--pu-radius-md);
+  text-align: start;
+}
+.result:hover {
+  background: var(--pu-color-surface-2);
 }
 .result[data-active] {
   background: var(--pu-color-accent-tint);
 }
 .kind {
-  grid-row: span 2;
+  align-self: start;
+  padding-top: 2px;
   color: var(--pu-color-ink-3);
   font: var(--pu-font-caption);
 }
+.main {
+  display: grid;
+  min-width: 0;
+}
 .title {
+  overflow: hidden;
   font: var(--pu-font-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .detail {
+  overflow: hidden;
   color: var(--pu-color-ink-2);
   font: var(--pu-font-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.empty {
+  margin: 0;
+  padding: var(--pu-space-4);
+  color: var(--pu-color-ink-2);
+  font: var(--pu-font-body);
 }

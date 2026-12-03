@@ -46,18 +46,38 @@ export function componentChain(element: Element): string[] {
 }
 
 /** A CSS Modules name without its hash (`pc-thread__actions_x1y2z` reads `pc-thread__actions`). */
-const readable = (name: string) =>
-  /^(pc-[a-z0-9-]+(?:__[a-z0-9-]+)?)_[\w-]{5}$/.exec(name)?.[1] ?? name
+export const readable = (name: string) =>
+  /^(pc-[a-z0-9-]+(?:__[a-z0-9-]+)?)_[\w-]{5}$/.exec(name)?.[1] ??
+  /^(_?[a-zA-Z][\w-]*)_[a-zA-Z0-9]{5,}$/.exec(name)?.[1] ??
+  name
+
+const UTILITY =
+  /[:[\]/!]|^-?(?:flex|grid|inline(?:-flex|-grid|-block)?|block|contents|hidden|sr-only|truncate|relative|absolute|fixed|sticky|inset|top|right|bottom|left|start|end|z|order|col|row|m[xytblrse]?|p[xytblrse]?|space|gap|w|min-w|max-w|h|min-h|max-h|size|basis|grow|shrink|items|justify|content|self|place|font|text|leading|tracking|align|whitespace|break|bg|from|via|to|border|divide|outline|ring|rounded|shadow|opacity|mix|blur|transition|duration|ease|delay|animate|scale|rotate|translate|cursor|select|pointer-events|overflow|overscroll|aspect|object|fill|stroke)(?:$|-)/
+
+/** First class name that names what an element is rather than a utility rule. */
+export function meaningfulClass(classes: Iterable<string>): string | undefined {
+  for (const raw of classes) {
+    const clean = readable(raw)
+    if (clean !== '' && !UTILITY.test(clean)) return clean
+  }
+  return undefined
+}
 
 function segment(element: Element): string {
   const tag = element.tagName.toLowerCase()
-  const className = element.classList[0]
-  const first = className === undefined ? undefined : readable(className)
+  const slot = element.getAttribute('data-slot')
+  const first = slot === null ? meaningfulClass(element.classList) : undefined
   const parent = element.parentElement
   const same =
     parent === null ? [] : [...parent.children].filter((child) => child.tagName === element.tagName)
   const nth = same.length > 1 ? `:nth-of-type(${same.indexOf(element) + 1})` : ''
-  return `${tag}${first === undefined ? '' : `.${first}`}${nth}`
+  const qual =
+    slot !== null && slot !== ''
+      ? `[data-slot="${slot.replaceAll('"', '\\"')}"]`
+      : first === undefined
+        ? ''
+        : `.${first}`
+  return `${tag}${qual}${nth}`
 }
 
 /** A short CSS path from the element's component root down to the element ('' if it is the root). */
