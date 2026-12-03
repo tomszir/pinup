@@ -1,6 +1,6 @@
 {
   "name": "@zvirb/pinup-core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Pinup's framework-free models: boards, renderers, review comments, config.",
   "keywords": [
     "pinup",
