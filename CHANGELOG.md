@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.2](https://github.com/tomszir/pinup/compare/v0.1.1...v0.1.2) (2026-12-03)
+
+
+### Features
+
+* agnostic tokens, in-canvas agents and react-native support ([#16](https://github.com/tomszir/pinup/issues/16)) ([e92dfb2](https://github.com/tomszir/pinup/commit/e92dfb2ed80ad8e4bb96d9edb5cb87312ba4dfbf))
+
+
+### Fixes
+
+* release publishes past release-please's changelog ([#14](https://github.com/tomszir/pinup/issues/14)) ([e157962](https://github.com/tomszir/pinup/commit/e157962ece2417c3033a276b185e13d2c6e7cd9e))
+
 ## [0.1.1](https://github.com/tomszir/pinup/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 

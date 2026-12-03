@@ -1,6 +1,6 @@
 {
   "name": "@zvirb/pinup-tokens",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Pinup's design-token contract: one DTCG tokens.json per project, built to CSS and JS, checked for roles and contrast.",
   "keywords": [
     "pinup",

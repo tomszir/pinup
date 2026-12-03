@@ -1,6 +1,6 @@
 {
   "name": "@zvirb/pinup-canvas",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Pinup's canvas: the board page, its comment layer, and the Vite plugin that serves them.",
   "keywords": [
     "pinup",
