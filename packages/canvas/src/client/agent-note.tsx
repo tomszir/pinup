@@ -1,31 +1,74 @@
-// The comments panel's footnote while agents are on: who takes comments, what they may do, and how
-// their changes reach the project. What a backend may do differs per CLI, so it says which.
+// The comments panel's agent footer: shows who takes comments and expands to configure the CLI,
+// model, pickup mode and proposal copies live without editing pinup.local.ts.
+import {
+  type AgentMode,
+  AgentSettings,
+  type AgentSettingsView,
+  type AgentWorkflow,
+} from '@zvirb/pinup-chrome'
+import type { AgentStatus, BackendName } from '@zvirb/pinup-core'
 import { Show } from 'solid-js'
 import { agentStatus } from './agent.ts'
 
+function shortLabel(label: string): string {
+  return label.split(' · ')[0] ?? label
+}
+
+function toView(s: AgentStatus): AgentSettingsView {
+  const mode: AgentMode = !s.enabled ? 'off' : s.send === 'manual' ? 'manual' : 'auto'
+  const workflow: AgentWorkflow =
+    s.isolation === 'tree'
+      ? 'tree'
+      : (String(Math.min(3, Math.max(1, s.maxAgents))) as AgentWorkflow)
+  const chosen = s.backends.find((b) => b.name === s.backend)
+  const name = shortLabel(chosen?.label ?? s.backend)
+  const summary = !s.enabled
+    ? 'Agents off'
+    : [
+        s.maxAgents > 1 ? `${s.maxAgents} agents (${name})` : name,
+        s.send === 'manual' ? 'Manual' : 'Auto',
+        ...(s.isolation === 'worktree' ? ['Copies'] : []),
+      ].join(' · ')
+
+  return {
+    mode,
+    backend: s.backend,
+    model: s.model ?? '',
+    workflow,
+    summary,
+    backends: s.backends.map((b) => ({
+      name: b.name,
+      label: shortLabel(b.label),
+      ok: b.ok,
+      detail: b.ok ? 'Ready' : (b.problem ?? 'unavailable'),
+      guard: b.guard,
+    })),
+    ...(chosen?.guard ? { guard: chosen.guard } : {}),
+    ...(s.error === undefined ? {} : { error: s.error }),
+  }
+}
+
 export function AgentNote() {
-  const s = () => agentStatus.status()
-  const chosen = () => s()?.backends.find((b) => b.name === s()?.backend)
-  const count = () => s()?.workers.length ?? 1
   return (
-    <>
-      <Show when={s()?.error}>
-        {(error) => (
-          <>
-            <strong>Agent: {error()}</strong>{' '}
-          </>
-        )}
-      </Show>
-      {count() > 1
-        ? `${count()} agents (${chosen()?.label ?? s()?.backend})`
-        : (chosen()?.label ?? 'The canvas agent')}{' '}
-      {count() > 1 ? 'take' : 'takes'} {s()?.send === 'manual' ? 'what you send' : 'open comments'}{' '}
-      one at a time
-      {count() > 1 ? ' each' : ''} and {count() > 1 ? 'answer' : 'answers'} on the thread.{' '}
-      {s()?.isolation === 'worktree'
-        ? 'Each change waits in its own copy, shown as a proposal: Approve copies it in.'
-        : 'You approve.'}
-      <Show when={chosen()?.guard}>{(guard) => <> {guard()}.</>}</Show>
-    </>
+    <Show when={agentStatus.status()}>
+      {(s) => (
+        <AgentSettings
+          settings={toView(s())}
+          open={agentStatus.settingsOpen()}
+          onToggle={agentStatus.toggleSettings}
+          onMode={(mode) => {
+            if (mode === 'off') agentStatus.configure({ enabled: false })
+            else if (mode === 'manual') agentStatus.configure({ enabled: true, send: 'manual' })
+            else agentStatus.configure({ enabled: true, send: 'new' })
+          }}
+          onBackend={(backend) => agentStatus.configure({ backend: backend as BackendName })}
+          onModel={(model) => agentStatus.configure({ model })}
+          onWorkflow={(workflow) => {
+            if (workflow === 'tree') agentStatus.configure({ isolation: 'tree', maxAgents: 1 })
+            else agentStatus.configure({ isolation: 'worktree', maxAgents: Number(workflow) })
+          }}
+        />
+      )}
+    </Show>
   )
 }

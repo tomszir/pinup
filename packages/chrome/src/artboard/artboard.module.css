@@ -30,6 +30,8 @@
   display: inline-grid;
   flex: none;
   align-self: center;
+  /* Overhangs the label's line (1.25em) instead of making it taller, so it centres on the title. */
+  margin-block: calc((1.25em - var(--pu-size-control-sm) * var(--pc-board-scale, 1)) / 2);
   width: calc(var(--pu-size-control-sm) * var(--pc-board-scale, 1));
   height: calc(var(--pu-size-control-sm) * var(--pc-board-scale, 1));
   place-items: center;
@@ -92,4 +94,9 @@
 .artboard[data-status="picked"] .frame {
   outline: 2px solid var(--pu-color-success);
   outline-offset: var(--pu-space-1);
+}
+.artboard[data-status="proposal"] .frame {
+  box-shadow:
+    0 0 0 calc(2px * var(--pc-board-scale, 1)) var(--pu-color-agent),
+    var(--pu-shadow-sm);
 }

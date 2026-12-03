@@ -10,8 +10,11 @@ const own = (element: Element) =>
   OWN.test(element.getAttribute('data-vite-dev-id') ?? element.getAttribute('href') ?? '')
 
 function adaptStyle(style: HTMLStyleElement) {
-  if (own(style)) return
+  if (own(style) || style.id === 'react-native-stylesheet') return
   const text = style.textContent ?? ''
+  // CSSOM-managed sheets (e.g. react-native-web's `sheet.insertRule`) have empty textContent:
+  // assigning to textContent would wipe every inserted rule.
+  if (text.trim() === '' && (style.sheet?.cssRules.length ?? 0) > 0) return
   const adapted = adaptCss(text)
   if (adapted !== text) style.textContent = adapted
 }

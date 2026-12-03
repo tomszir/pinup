@@ -11,6 +11,9 @@ declare const styles: {
   readonly listbox: string
   readonly logo: string
   readonly mark: string
+  readonly markCard: string
+  readonly markPin: string
+  readonly markTile: string
   readonly menu: string
   readonly option: string
   readonly optionCheck: string

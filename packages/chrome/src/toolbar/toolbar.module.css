@@ -20,13 +20,32 @@
   font: var(--pu-font-heading);
 }
 .mark {
-  display: inline-grid;
   width: 20px;
   height: 20px;
-  place-items: center;
-  border-radius: var(--pu-radius-sm);
-  background: var(--pu-color-accent);
-  color: var(--pu-color-on-accent);
+}
+/* A dark tile in both themes, as in assets/icon-on-dark.svg: ink in light, a raised surface in dark. */
+.mark-tile {
+  fill: var(--pu-color-ink);
+}
+.mark-card {
+  fill: var(--pu-color-surface);
+}
+/* Outlined in the tile's colour, so the pin reads as cut out where it overlaps the card. */
+.mark-pin {
+  fill: var(--pu-color-accent);
+  stroke: var(--pu-color-ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+:global([data-pu-theme="dark"]) .mark-tile {
+  fill: var(--pu-color-surface-2);
+}
+:global([data-pu-theme="dark"]) .mark-card {
+  fill: var(--pu-color-ink);
+}
+:global([data-pu-theme="dark"]) .mark-pin {
+  stroke: var(--pu-color-surface-2);
 }
 /* The project's own: whatever its shape, it sits in the same 20px. */
 .logo {

@@ -52,6 +52,7 @@
   cursor: crosshair;
 }
 .scrim {
+  z-index: 10;
   inset: 0;
   display: grid;
   justify-content: center;

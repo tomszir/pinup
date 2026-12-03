@@ -18,13 +18,14 @@ import {
   agentSlots,
   awaitsAgent,
   type BackendInfo,
+  type BackendName,
   backendName,
   type CommentFile,
   type DesignComment,
   type Proposal,
   setStatus,
 } from '@zvirb/pinup-core'
-import { load, save } from '@zvirb/pinup-core/node'
+import { load, sanitizeAgentPatch, save, writeAgentSettings } from '@zvirb/pinup-core/node'
 import { type AgentBackend, type AgentSession, allCommands, type TurnResult } from './backend.ts'
 import { brief, prompt } from './brief.ts'
 import { createCopies, type MergeResult } from './copies.ts'
@@ -58,6 +59,8 @@ export interface AgentOptions {
   root: string
   commentsFile: string
   config: AgentConfig | undefined
+  /** Save in-canvas configuration changes to `.pinup/agent.json`. */
+  persist?: boolean
   onStatus: (status: AgentStatus) => void
   log: (line: string) => void
   /** Tests swap in their own backends. */
@@ -67,15 +70,33 @@ export interface AgentOptions {
 export function createAgent(options: AgentOptions) {
   const { root, commentsFile } = options
   // `agent: false` isn't a config, but a plain-JS one may say it: it means off, not the defaults.
-  const config = options.config || undefined
-  const { isolation, maxAgents } = agentSlots(config)
-  const send = config?.send ?? 'new'
-  const rotate = config?.rotate ?? 12
-  const fallback = backendName(config)
-  const commands = allCommands(config?.commands)
+  const initial = options.config || undefined
+  const baseCommands = initial?.commands
+  const baseBackends = initial?.backends
+  const baseCustom = typeof initial?.backend === 'object' ? initial.backend : undefined
+  const rotate = initial?.rotate ?? 12
+
+  let active = initial !== undefined && initial.enabled !== false
+  let { isolation, maxAgents } = agentSlots(initial)
+  let send: 'new' | 'manual' = initial?.send ?? 'new'
+  let fallback = backendName(initial)
+  let model = initial?.model
+
+  const commands = allCommands(baseCommands)
   const copies = createCopies(root, [relative(root, commentsFile).split(sep).join('/')])
+
+  const effectiveConfig = (): AgentConfig => ({
+    ...(baseBackends === undefined ? {} : { backends: baseBackends }),
+    ...(baseCommands === undefined ? {} : { commands: baseCommands }),
+    backend: baseCustom?.name === fallback ? baseCustom : (fallback as BackendName),
+    ...(model === undefined || model === '' ? {} : { model }),
+    send,
+    isolation,
+    maxAgents,
+  })
+
   const backendFor = (name: string) =>
-    options.backend?.(name) ?? (config === undefined ? undefined : makeBackend(config, name))
+    options.backend?.(name) ?? makeBackend(effectiveConfig(), name)
 
   const workers: Worker[] = Array.from({ length: maxAgents }, (_, i) => ({
     id: `agent-${i + 1}`,
@@ -90,6 +111,13 @@ export function createAgent(options: AgentOptions) {
   let proposals: Proposal[] = []
   let error: string | undefined
   let closed = false
+
+  const renameWorkers = () => {
+    workers.forEach((w, i) => {
+      w.id = `agent-${i + 1}`
+      w.name = workers.length === 1 ? 'Agent' : `Agent ${i + 1}`
+    })
+  }
 
   const view = (worker: Worker): AgentWorker => ({
     id: worker.id,
@@ -108,10 +136,12 @@ export function createAgent(options: AgentOptions) {
   })
 
   const status = (): AgentStatus => ({
-    enabled: config !== undefined,
+    enabled: active,
     send,
     isolation,
+    maxAgents,
     backend: fallback,
+    ...(model === undefined || model === '' ? {} : { model }),
     workers: workers.map(view),
     queue: queue.map((job) => job.id),
     backends,
@@ -323,44 +353,107 @@ export function createAgent(options: AgentOptions) {
     worker?.active?.stop()
   }
 
-  if (config !== undefined) {
-    refreshProposals()
-    void checkBackends(config).then((infos) => {
-      backends = infos
+  const refreshBackends = async () => {
+    const infos = await checkBackends(effectiveConfig())
+    if (closed) return
+    backends = infos
+    if (active) {
       const chosen = infos.find((info) => info.name === fallback)
       if (chosen !== undefined && !chosen.ok) {
         error = `${chosen.label}: ${chosen.problem ?? 'unavailable'}`
         options.log(`agent: ${error}`)
       }
-      report()
-    })
+    }
+    report()
+  }
+
+  refreshProposals()
+  if (active || options.backend === undefined) {
+    void refreshBackends()
+  }
+
+  const sync = (file: CommentFile = comments()) => {
+    if (!active) return
+    if (send === 'new')
+      for (const comment of file.comments) if (awaitsAgent(comment)) enqueue(comment)
+    if (isolation === 'worktree') {
+      // A copy whose comment was resolved or deleted elsewhere has nothing left to propose.
+      const open = new Set(file.comments.filter((c) => c.status === 'open').map((c) => c.id))
+      let pruned = false
+      for (const id of copies.list())
+        if (!open.has(id) && !busy(id)) {
+          copies.discard(id)
+          pruned = true
+        }
+      if (pruned) refreshProposals()
+    }
+    next()
   }
 
   return {
     status,
+    sync,
 
-    /** The comments file changed: queue whatever now waits on an agent. */
-    sync(file: CommentFile = comments()) {
-      if (config === undefined) return
-      if (send === 'new')
-        for (const comment of file.comments) if (awaitsAgent(comment)) enqueue(comment)
-      if (isolation === 'worktree') {
-        // A copy whose comment was resolved or deleted elsewhere has nothing left to propose.
-        const open = new Set(file.comments.filter((c) => c.status === 'open').map((c) => c.id))
-        let pruned = false
-        for (const id of copies.list())
-          if (!open.has(id) && !busy(id)) {
-            copies.discard(id)
-            pruned = true
-          }
-        if (pruned) refreshProposals()
+    /** Updates personal agent settings live from the canvas, without touching `commands`. */
+    async configure(raw: Record<string, unknown>) {
+      const patch = sanitizeAgentPatch(raw)
+      if (typeof raw['backend'] === 'string' && raw['backend'] === baseCustom?.name) {
+        fallback = baseCustom.name
       }
-      next()
+      if (options.persist) writeAgentSettings(root, patch)
+      const prevBackend = fallback
+      const prevModel = model
+      const prevIsolation = isolation
+
+      if (patch.enabled !== undefined) active = patch.enabled
+      if (patch.backend !== undefined) fallback = patch.backend
+      if (patch.model !== undefined) model = patch.model === '' ? undefined : patch.model
+      if (patch.send !== undefined) send = patch.send
+      if (patch.isolation !== undefined) isolation = patch.isolation
+      if (patch.maxAgents !== undefined) maxAgents = patch.maxAgents
+      if (isolation === 'tree') maxAgents = 1
+      else if (maxAgents > 1) isolation = 'worktree'
+
+      error = undefined
+      if (!active) {
+        queue.length = 0
+        for (const worker of workers) {
+          worker.active?.stop()
+          worker.session?.close()
+          worker.session = undefined
+        }
+      } else if (fallback !== prevBackend || model !== prevModel || isolation !== prevIsolation) {
+        for (const worker of workers) {
+          if (worker.current === undefined) {
+            worker.session?.close()
+            worker.session = undefined
+            worker.backend = fallback
+          }
+        }
+      }
+
+      while (workers.length > maxAgents) {
+        const idle = workers.findLastIndex((w) => w.current === undefined)
+        if (idle < 0) break
+        workers[idle]?.session?.close()
+        workers.splice(idle, 1)
+      }
+      while (workers.length < maxAgents) {
+        workers.push({ id: '', name: '', backend: fallback, done: 0 })
+      }
+      renameWorkers()
+
+      if (isolation === 'worktree') refreshProposals()
+      else proposals = []
+
+      if (options.backend === undefined) await refreshBackends()
+      if (active) sync()
+      else report()
     },
 
     /** "Send to agent": queue it now, whoever spoke last, on this backend or the default. */
     send(id: string, backend?: string) {
-      if (config === undefined) return
+      if (!active) return
       const comment = find(id)
       if (comment === undefined || comment.status !== 'open') return
       handled.delete(`${comment.id}:${comment.replies.length}`)

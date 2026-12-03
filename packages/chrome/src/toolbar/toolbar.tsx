@@ -10,8 +10,8 @@ import MessageSquarePlus from 'lucide-solid/icons/message-square-plus'
 import Minus from 'lucide-solid/icons/minus'
 import Moon from 'lucide-solid/icons/moon'
 import PanelRight from 'lucide-solid/icons/panel-right'
-import Pin from 'lucide-solid/icons/pin'
 import Plus from 'lucide-solid/icons/plus'
+import Search from 'lucide-solid/icons/search'
 import Sun from 'lucide-solid/icons/sun'
 import { For, Show } from 'solid-js'
 import { Avatar } from '../avatar/avatar.tsx'
@@ -20,7 +20,7 @@ import styles from './toolbar.module.css'
 
 export interface ToolbarProps {
   name: string
-  /** The project's mark, an image URL. Left out: Pinup's pin. */
+  /** The project's mark, an image URL. Left out: Pinup's logo. */
   logo?: string | undefined
   branch?: string | undefined
   themes: Option[]
@@ -34,6 +34,7 @@ export interface ToolbarProps {
   failing: number
   checking?: boolean
   onChecks?: () => void
+  onJump?: () => void
   zoom: number
   onZoomIn?: () => void
   onZoomOut?: () => void
@@ -63,9 +64,15 @@ export function Toolbar(props: ToolbarProps) {
         <Show
           when={props.logo}
           fallback={
-            <span class={styles.mark} aria-hidden="true">
-              <Pin size={12} stroke-width={2.25} />
-            </span>
+            // Pinup's own mark (assets/icon.svg), drawn with tokens so it follows the canvas theme.
+            <svg class={styles.mark} viewBox="0 0 64 64" aria-hidden="true">
+              <rect class={styles.markTile} width="64" height="64" rx="14" />
+              <rect class={styles.markCard} x="12" y="14" width="34" height="27" rx="3" />
+              <path
+                class={styles.markPin}
+                d="M32 41a11 11 0 0 1 11 -11a11 11 0 0 1 11 11a11 11 0 0 1 -11 11H32Z"
+              />
+            </svg>
           }
         >
           {(src) => <img class={styles.logo} src={src()} alt="" />}
@@ -129,6 +136,17 @@ export function Toolbar(props: ToolbarProps) {
         </Select>
       </Show>
       <span class={styles.spacer} />
+      <Show when={props.onJump}>
+        <button
+          type="button"
+          class={styles.icon}
+          aria-label="Jump"
+          title="Jump (⌘K)"
+          onClick={() => props.onJump?.()}
+        >
+          <Search {...ICON} />
+        </button>
+      </Show>
       <button
         type="button"
         class={styles.checks}

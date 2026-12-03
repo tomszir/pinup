@@ -2,6 +2,9 @@
 // make your own) and design/comments.json at the monorepo root, and the .gitignore lines for what
 // stays on one machine: agents' copies (.pinup/) and each person's pinup.local.ts.
 //
+// With `--existing` (or `--no-tokens`), projects that already have a design system (Tailwind,
+// Shadcn, Radix, CSS variables) keep their own styles and skip tokens.json.
+//
 // It fits the project it's run in: the UI in packages/ui/src (a monorepo) or src/components (a
 // single app), the agent's commands from the package.json scripts in the project's own package
 // manager, and a starter styles.css when there isn't one. The config is ESM: Node reads a .ts
@@ -29,10 +32,15 @@ const TEMPLATES: Record<string, { imports: string; plugins: string }> = {
   },
 }
 
-export function init(framework = 'react', cwd = process.cwd()): number {
-  const existing = CONFIG_NAMES.find((name) => existsSync(resolve(cwd, name)))
-  if (existing !== undefined) {
-    console.error(`${existing} already exists.`)
+export interface InitOptions {
+  /** Skip Pinup's starter tokens.json and styles.css for projects with an existing design system. */
+  existing?: boolean | undefined
+}
+
+export function init(framework = 'react', cwd = process.cwd(), options: InitOptions = {}): number {
+  const hasConfig = CONFIG_NAMES.find((name) => existsSync(resolve(cwd, name)))
+  if (hasConfig !== undefined) {
+    console.error(`${hasConfig} already exists.`)
     return 1
   }
   const pkg = readPackage(cwd)
@@ -40,6 +48,7 @@ export function init(framework = 'react', cwd = process.cwd()): number {
   const path = resolve(cwd, name)
   const ui = uiDir(cwd)
   const commands = agentCommands(cwd, pkg)
+  const existing = options.existing === true
   if (framework === 'astro') {
     console.log(
       "Astro: add `pinup(config)` from '@zvirb/pinup-astro' to your site's astro.config integrations.",
@@ -47,6 +56,14 @@ export function init(framework = 'react', cwd = process.cwd()): number {
   }
   const template = TEMPLATES[framework] ?? TEMPLATES['react']
   if (template === undefined) return 1
+  const sheet = existing ? existingStylesheet(cwd, ui) : `${ui}/styles.css`
+  const setupLine =
+    sheet !== undefined
+      ? `  setup: ['${sheet}'],\n`
+      : `  // setup: ['src/index.css'], // global CSS, fonts or theme sheets loaded once for every board\n`
+  const tokensBlock = existing
+    ? ''
+    : `  // design/tokens.json -> ${ui}/tokens.css, imported by styles.css.\n  tokens: { source: 'design/tokens.json', css: '${ui}/tokens.css', prefix: 'ui' },\n`
   writeFileSync(
     path,
     `import { defineConfig } from '@zvirb/pinup-core'
@@ -55,20 +72,14 @@ export default defineConfig({
   name: '${projectName(pkg).replace(/[\\']/g, '\\$&')}',
   // Where the UI lives: components that take props and raise events, and their *.pinup.tsx boards.
   boundary: { ui: ['${ui}'] },
-  setup: ['${ui}/styles.css'],
-  themes: [
+${setupLine}  themes: [
     { id: 'light', label: 'Light', attributes: { 'data-theme': 'light' } },
     { id: 'dark', label: 'Dark', attributes: { 'data-theme': 'dark' } },
   ],
-  // design/tokens.json -> ${ui}/tokens.css, imported by styles.css.
-  tokens: { source: 'design/tokens.json', css: '${ui}/tokens.css', prefix: 'ui' },
-  locales: [{ id: 'en', label: 'English' }],
-  // Canvas agents: open comments go to them, and they answer on the thread. The backend is each
-  // person's choice: pinup.local.ts, or PINUP_AGENT=codex. \`pinup doctor\` says what can run.
+${tokensBlock}  locales: [{ id: 'en', label: 'English' }],
+  // Canvas agents: pick your CLI, model and mode right in the canvas (Comments -> Agent).
   agent: {
-    backend: 'claude', // 'claude' | 'codex' | 'gemini' | 'antigravity' | 'acp'
     commands: [${commands.map((c) => `'${c}'`).join(', ')}], // what an agent may run without asking
-    // maxAgents: 3, // several at once, each in its own copy, approved into the project
   },${framework === 'astro' ? '' : `\n  vite: { plugins: [${template.plugins}] },`}
 })
 `,
@@ -76,24 +87,28 @@ export default defineConfig({
   mkdirSync(resolve(cwd, 'design'), { recursive: true })
   const comments = resolve(cwd, 'design/comments.json')
   if (!existsSync(comments)) writeFileSync(comments, '{\n  "version": 1,\n  "comments": []\n}\n')
-  const tokens = resolve(cwd, 'design/tokens.json')
-  if (!existsSync(tokens)) copyFileSync(STARTER, tokens)
-  const styles = resolve(cwd, ui, 'styles.css')
-  const wroteStyles = !existsSync(styles)
-  if (wroteStyles) {
-    mkdirSync(resolve(cwd, ui), { recursive: true })
-    writeFileSync(styles, STYLES)
+  let wroteStyles = false
+  if (!existing) {
+    const tokens = resolve(cwd, 'design/tokens.json')
+    if (!existsSync(tokens)) copyFileSync(STARTER, tokens)
+    const styles = resolve(cwd, ui, 'styles.css')
+    wroteStyles = !existsSync(styles)
+    if (wroteStyles) {
+      mkdirSync(resolve(cwd, ui), { recursive: true })
+      writeFileSync(styles, STYLES)
+    }
   }
   ignore(cwd, ['.pinup/', 'pinup.local.*'])
   const wrote = [
     name,
-    'design/tokens.json',
+    ...(existing ? [] : ['design/tokens.json']),
     'design/comments.json',
     ...(wroteStyles ? [`${ui}/styles.css`] : []),
   ]
-  console.log(
-    `Wrote ${wrote.join(', ')}.\nNext: \`pinup tokens\`, then a board next to a component, then \`pinup dev\`.`,
-  )
+  const next = existing
+    ? 'a board next to a component, then `pinup dev`.'
+    : '`pinup tokens`, then a board next to a component, then `pinup dev`.'
+  console.log(`Wrote ${wrote.join(', ')}.\nNext: ${next}`)
   return 0
 }
 
@@ -134,6 +149,20 @@ function uiDir(cwd: string): string {
   if (existsSync(resolve(cwd, 'packages/ui'))) return 'packages/ui/src'
   if (existsSync(resolve(cwd, 'src'))) return 'src/components'
   return 'packages/ui/src'
+}
+
+/** A global stylesheet the project already has, for `--existing` projects. */
+function existingStylesheet(cwd: string, ui: string): string | undefined {
+  const candidates = [
+    `${ui}/styles.css`,
+    `${ui}/index.css`,
+    'src/index.css',
+    'src/app.css',
+    'src/globals.css',
+    'src/styles.css',
+    'app/globals.css',
+  ]
+  return candidates.find((candidate) => existsSync(resolve(cwd, candidate)))
 }
 
 /** The project's own checks, as its package manager runs them. */

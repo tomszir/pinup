@@ -40,6 +40,7 @@ describe('checkAttribution', () => {
   for (const text of [
     'Co-Authored-By: A Person <person@example.com>',
     'Regenerated with the icon vendor script.',
+    '\u{1F916} I have created a release *beep* *boop*',
   ]) {
     it(`allows ${text}`, () => expect(checkAttribution(text)).toEqual([]))
   }

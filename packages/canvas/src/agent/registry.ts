@@ -39,9 +39,8 @@ export function candidateNames(config: AgentConfig): string[] {
   return [...new Set([backendName(config), ...configured, ...known])]
 }
 
-/** Checks each candidate. The default is always listed; others only when they can run. */
+/** Checks each candidate so the canvas can show which CLIs are ready and why others aren't. */
 export async function checkBackends(config: AgentConfig): Promise<BackendInfo[]> {
-  const fallback = backendName(config)
   const names = candidateNames(config)
   const infos = await Promise.all(
     names.map(async (name): Promise<BackendInfo | undefined> => {
@@ -52,9 +51,5 @@ export async function checkBackends(config: AgentConfig): Promise<BackendInfo[]>
       return { name, label: backend.label, guard: backend.guard, ...result }
     }),
   )
-  return infos.filter(
-    (info): info is BackendInfo =>
-      info !== undefined &&
-      (info.ok || info.name === fallback || Object.hasOwn(config.backends ?? {}, info.name)),
-  )
+  return infos.filter((info): info is BackendInfo => info !== undefined)
 }

@@ -70,4 +70,27 @@ describe('pinup init, fitting the project', () => {
     expect(config(dir)).toContain("commands: ['pnpm check']")
     expect(readFileSync(join(dir, 'packages/ui/src/styles.css'), 'utf8')).toBe('/* mine */\n')
   })
+
+  it('--existing skips tokens.json and starter styles.css, wiring an existing global sheet', () => {
+    const dir = project({ name: 'tailwind-app', type: 'module', scripts: { test: 'vitest' } })
+    mkdirSync(join(dir, 'src'), { recursive: true })
+    writeFileSync(join(dir, 'src/index.css'), '@import "tailwindcss";\n')
+    expect(init('react', dir, { existing: true })).toBe(0)
+    const text = config(dir)
+    expect(text).toContain("setup: ['src/index.css']")
+    expect(text).not.toContain('tokens:')
+    expect(existsSync(join(dir, 'design/tokens.json'))).toBe(false)
+    expect(existsSync(join(dir, 'design/comments.json'))).toBe(true)
+    expect(existsSync(join(dir, 'src/components/styles.css'))).toBe(false)
+  })
+
+  it('--existing comments out setup when no global stylesheet exists yet', () => {
+    const dir = project({ name: 'headless-ui', type: 'module' })
+    mkdirSync(join(dir, 'packages/ui/src'), { recursive: true })
+    expect(init('solid', dir, { existing: true })).toBe(0)
+    const text = config(dir)
+    expect(text).toContain("// setup: ['src/index.css']")
+    expect(text).not.toContain('tokens:')
+    expect(existsSync(join(dir, 'design/tokens.json'))).toBe(false)
+  })
 })

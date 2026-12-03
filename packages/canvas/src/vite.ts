@@ -14,6 +14,7 @@ import {
   boardGlobs,
   boardIdFromPath,
   clientConfig,
+  isBoundaryExcluded,
   type PinupConfig,
 } from '@zvirb/pinup-core'
 import type { TokenProblem } from '@zvirb/pinup-tokens'
@@ -108,7 +109,11 @@ export function findBoards(
     exclude: (name: string) => name === 'node_modules' || name === 'dist' || name.startsWith('.'),
   })
     .map((file) => file.replaceAll('\\', '/'))
-    .filter((file) => !exclude(file))
+    .filter(
+      (file) =>
+        !exclude(file) &&
+        (config.boards !== undefined || !isBoundaryExcluded(file, config.boundary)),
+    )
     .sort()
 }
 
@@ -297,7 +302,13 @@ export function pinup(options: PinupPluginOptions): Plugin {
       const agent = createAgent({
         root,
         commentsFile,
-        config: options.agents === false ? undefined : config.agent,
+        config:
+          options.agents === false
+            ? config.agent === undefined
+              ? undefined
+              : { ...config.agent, enabled: false }
+            : config.agent,
+        persist: true,
         onStatus: (status) => server.ws.send({ type: 'custom', event: AGENT_EVENT, data: status }),
         log: (line) => server.config.logger.info(`  pinup  ${line}`),
       })

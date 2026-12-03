@@ -342,6 +342,63 @@
           "at": "2026-12-02T15:25:43.961Z"
         }
       ]
+    },
+    {
+      "id": "c13",
+      "status": "resolved",
+      "createdAt": "2026-12-03T10:53:39.377Z",
+      "body": "Can you replace the default logo with the Pinup logo?",
+      "anchor": {
+        "board": "toolbar",
+        "artboard": "default",
+        "source": "packages/chrome/src/toolbar/toolbar.pinup.tsx",
+        "x": 44,
+        "y": 44,
+        "component": [
+          "Toolbar"
+        ],
+        "element": "span.pc-toolbar__brand:nth-of-type(1) > span.pc-toolbar__mark > svg.lucide",
+        "text": "",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "Replaced the default lucide pin with Pinup's own mark from assets/icon.svg (dark tile, card, blue pin), drawn inline in toolbar.tsx and coloured only with tokens. Light uses ink, surface and accent; dark switches to surface-2, ink and the dark accent so it stays a dark tile, the same as icon-on-dark.svg. A project's logo from pinup.config still takes its place.",
+          "at": "2026-12-03T10:54:53.895Z",
+          "agent": "Agent · Claude"
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "status": "open",
+      "createdAt": "2026-12-03T10:54:12.654Z",
+      "body": "I don't see the \"play\" button in the design? Also the play button is not vertically centered on the text.",
+      "anchor": {
+        "board": "shell",
+        "artboard": "overview",
+        "source": "packages/chrome/src/shell/shell.pinup.tsx",
+        "x": 341,
+        "y": 264,
+        "component": [
+          "Screen:Canvas",
+          "BoardSection",
+          "BoardRow",
+          "Artboard"
+        ],
+        "element": "",
+        "text": "Desktop1280 × 860Ieva K",
+        "theme": "light"
+      },
+      "replies": [
+        {
+          "author": "agent",
+          "body": "The shell's mock artboards never passed onPlay, so the button was missing; all four in shell/overview now show it, like the live canvas. It also sat low: the 24px button made the baseline-aligned label line taller than the 16px text, so the text stuck to the top. It now overhangs the line with negative block margins (artboard.module.css), so it centres on the title and keeps its full 24px target.",
+          "at": "2026-12-03T10:55:40.074Z",
+          "agent": "Agent · Claude"
+        }
+      ]
     }
   ]
 }

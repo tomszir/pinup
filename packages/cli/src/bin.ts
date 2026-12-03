@@ -22,7 +22,7 @@ const HELP = `pinup <command>
   tokens [--check]         build tokens.json to CSS; --check only reports
   rules                    print the design rules for agents (docs/design-rules.md)
   agents                   print the review-loop section for AGENTS.md
-  init [react|solid|react-native|astro]
+  init [react|solid|react-native|astro] [--existing]
 `
 
 const [command = 'help', ...args] = process.argv.slice(2)
@@ -49,8 +49,11 @@ async function main(): Promise<number> {
     case 'agents':
       console.log(agents(await loadConfig()))
       return 0
-    case 'init':
-      return init(args[0])
+    case 'init': {
+      const existing = args.includes('--existing') || args.includes('--no-tokens')
+      const framework = args.find((arg) => !arg.startsWith('-'))
+      return init(framework, process.cwd(), { existing })
+    }
     default:
       console.log(HELP)
       return command === 'help' || command === '--help' ? 0 : 2

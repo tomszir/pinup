@@ -16,8 +16,8 @@ export function Artboard(props: {
   note?: string
   selected?: boolean
   raised?: boolean
-  /** An option in an exploration: the picked one is ringed, the rest lose their colour. */
-  status?: 'picked' | 'muted' | undefined
+  /** An option in an exploration, or a worker branch's proposal. */
+  status?: 'picked' | 'muted' | 'proposal' | undefined
   frame?: Record<string, string | undefined>
   /** Shows a play button: the artboard at 100%, with its real controls. */
   onPlay?: () => void

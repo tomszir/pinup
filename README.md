@@ -36,7 +36,10 @@ answers on the thread. The board updates as it saves.
   the code without seeing the canvas.
 - **Agents on the board:** Claude Code, Codex, Gemini CLI, Antigravity or any ACP agent, one or
   several at once. You watch each one work, its steps in the thread and its cursor on the board,
-  and each change waits as a proposal next to yours until you approve it.
+  and each change waits as a proposal next to yours (with a split **Compare** curtain) until you
+  approve it.
+- **Jump anywhere (<kbd>⌘K</kbd>):** search boards, artboards, comments, `data-ui` components and
+  canvas actions without leaving the keyboard.
 - **Play any artboard:** ▶ opens it at 100% over the canvas, with its real controls. Links and
   anchors work, forms run their handlers. Pick a device or drag the frame to any size, switch theme
   and language, and comment on it as on the board. <kbd>Esc</kbd> closes it.
@@ -102,8 +105,8 @@ agent: { commands: ['pnpm check'] },
 ```
 
 Every open comment then goes to an agent, which answers on the thread with `pinup reply`. Each
-person picks their own CLI and model in a gitignored `pinup.local.ts`, or with
-`PINUP_AGENT=codex:gpt-5.5`. `pinup doctor` says which CLIs can run here.
+person picks their own CLI, model, pickup mode and parallel proposal copies right in the canvas
+(**Comments → Agent**, saved in `.pinup/agent.json`), or with `PINUP_AGENT=codex:gpt-5.5`.
 
 | Backend     | Runs                                        |
 | ----------- | ------------------------------------------- |
@@ -136,6 +139,9 @@ roles, shadows and motion. The values are your own.
   language: contrast against what's really behind the text, text and target size, clipped text,
   line length, missing names and alt text.
 - `pinup rules` prints the design rules for agents ([packages/cli/design-rules.md](packages/cli/design-rules.md)).
+- **Works with your own design system too:** `pinup init react --existing` skips `tokens.json` and
+  keeps your existing CSS (Tailwind, Shadcn, Radix, ...), while `tokens: { contract: 'custom', roles: { ... } }`
+  lets you run Pinup's pair-contrast and 12px-floor checks on your own DTCG token names.
 
 <p align="center">
     <img src="docs/screenshots/5-checks.png" alt="The readability checks on the canvas: contrast, text size, target size, clipped text, line length, names and alt text, all clear" width="720" />

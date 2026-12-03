@@ -29,7 +29,9 @@ export interface CustomBackend extends BackendOptions {
 }
 
 export interface AgentConfig {
-  /** Which CLI does the work. Default `claude`. `pinup.local.ts` or `PINUP_AGENT` override it. */
+  /** False keeps `commands` and `backends` ready while leaving canvas agents off until turned on. */
+  enabled?: boolean
+  /** Which CLI does the work. Default `claude`. Changeable live in the canvas or via `PINUP_AGENT`. */
   backend?: BackendName | CustomBackend
   /** The model for the chosen backend. Per-backend models go in `backends`. */
   model?: string
@@ -102,13 +104,25 @@ export interface Proposal {
   files: string[]
 }
 
+export interface AgentSettingsPatch {
+  enabled?: boolean | undefined
+  backend?: BackendName | undefined
+  model?: string | undefined
+  send?: 'new' | 'manual' | undefined
+  isolation?: 'tree' | 'worktree' | undefined
+  maxAgents?: number | undefined
+}
+
 export interface AgentStatus {
-  /** `agent` is set in pinup.config. */
+  /** Canvas agents are active and ready to take comments. */
   enabled: boolean
   send: 'new' | 'manual'
   isolation: 'tree' | 'worktree'
+  maxAgents: number
   /** The default backend's name. */
   backend: string
+  /** Optional model override on the active backend. */
+  model?: string
   workers: AgentWorker[]
   /** Comment ids, in the order they will be taken. */
   queue: string[]

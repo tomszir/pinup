@@ -50,8 +50,9 @@ export function checkHeader(header: string): string[] {
 }
 
 export function checkAttribution(text: string): string[] {
+  const cleaned = text.replace(/\u{1F916}\s*I have created a release/gu, '')
   return AI_ATTRIBUTION.flatMap(([pattern, what]) =>
-    pattern.test(text) ? [`remove the ${what}`] : [],
+    pattern.test(cleaned) ? [`remove the ${what}`] : [],
   )
 }
 

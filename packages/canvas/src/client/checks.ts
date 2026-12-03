@@ -65,7 +65,7 @@ export const checks = createRoot(() => {
     const languages = new Set<string>()
     let artboards = 0
     for (const frame of world.querySelectorAll<HTMLElement>('[data-layer]')) {
-      const root = frame.querySelector<HTMLElement>('[data-pinup-root]')
+      const root = frame.querySelector<HTMLElement>('[data-pinup-root]:not([data-pinup-underlay])')
       if (root === null) continue
       artboards++
       themes.add(frame.dataset['artboardTheme'] ?? '')
@@ -166,5 +166,6 @@ export const checks = createRoot(() => {
 
 const inPage = (node: Node): boolean => {
   const element = node instanceof Element ? node : node.parentElement
-  return element !== null && element.closest('[data-pinup-root]') !== null
+  const root = element?.closest('[data-pinup-root]') ?? null
+  return root !== null && !root.hasAttribute('data-pinup-underlay')
 }

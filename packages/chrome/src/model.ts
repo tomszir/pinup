@@ -120,3 +120,34 @@ export interface CheckedView {
   languages: number
   rules: string[]
 }
+
+/** One entry in ⌘K: a board, artboard, comment, component or canvas action. */
+export interface CommandItem {
+  id: string
+  kind: string
+  title: string
+  detail?: string | undefined
+  shortcut?: string | undefined
+}
+
+export type AgentMode = 'off' | 'manual' | 'auto'
+export type AgentWorkflow = 'tree' | '1' | '2' | '3'
+
+export interface AgentBackendView {
+  name: string
+  label: string
+  ok: boolean
+  detail?: string | undefined
+  guard?: string | undefined
+}
+
+export interface AgentSettingsView {
+  mode: AgentMode
+  backend: string
+  model: string
+  workflow: AgentWorkflow
+  backends: AgentBackendView[]
+  summary: string
+  guard?: string | undefined
+  error?: string | undefined
+}

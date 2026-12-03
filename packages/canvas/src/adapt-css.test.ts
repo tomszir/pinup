@@ -90,4 +90,9 @@ describe('adaptCss', () => {
     const once = adaptCss('.a { width: 10vw }')
     expect(adaptCss(once)).toBe(once)
   })
+
+  it('leaves empty stylesheets untouched so CSSOM insertRule sheets are never wiped', () => {
+    expect(adaptCss('')).toBe('')
+    expect(adaptCss('   \n  ')).toBe('   \n  ')
+  })
 })

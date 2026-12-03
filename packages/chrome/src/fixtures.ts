@@ -1,6 +1,7 @@
 // Made-up review data for the chrome's own boards, in the shapes of ./model.ts.
 import type {
   CheckedView,
+  CommandItem,
   IssueView,
   Option,
   OutlineGroup,
@@ -231,3 +232,32 @@ export const minimap = {
   ],
   view: { x: 0.03, y: 0.06, width: 0.7, height: 0.4 },
 }
+
+export const commandItems: CommandItem[] = [
+  { id: 'board:feed', kind: 'Board', title: 'Feed', detail: 'Screens · 3 artboards · 2 comments' },
+  {
+    id: 'artboard:feed/empty',
+    kind: 'Artboard',
+    title: 'Feed / Empty',
+    detail: 'Mobile 390 × 844',
+  },
+  {
+    id: 'comment:c5',
+    kind: 'Comment',
+    title: '#5 Try three directions for the empty feed',
+    detail: 'Toms · for agent',
+  },
+  {
+    id: 'component:FeedScreen',
+    kind: 'Component',
+    title: 'FeedScreen',
+    detail: 'in Feed',
+  },
+  {
+    id: 'action:checks',
+    kind: 'Action',
+    title: 'Toggle readability checks',
+    detail: 'Contrast, sizes, clipped text and names',
+    shortcut: 'R',
+  },
+]

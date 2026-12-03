@@ -13,14 +13,12 @@ agent: {
 }
 ```
 
-```ts
-// pinup.local.ts (gitignored): your own choice of CLI and model
-import { defineLocalConfig } from '@zvirb/pinup-core/node'
-export default defineLocalConfig({ agent: { backend: 'codex', model: 'gpt-5.5' } })
-```
+Then pick your own CLI, model, pickup mode (`Off` / `Manual` / `Auto`) and proposal copies right in
+the canvas (**Comments → Agent**). Your choices save to `.pinup/agent.json` (gitignored) and apply
+live with no server restart.
 
-`PINUP_AGENT=gemini pinup dev` (or `gemini:<model>`, or `off`) overrides both for one run.
-`pinup doctor` lists which backends can run here and which one will.
+You can still set a gitignored `pinup.local.ts` or `PINUP_AGENT=gemini pinup dev` (or
+`gemini:<model>`, or `off`) for one run, and `pinup doctor` prints CLI readiness in a terminal.
 
 | Option      | Default   | What                                                                                                |
 | ----------- | --------- | --------------------------------------------------------------------------------------------------- |

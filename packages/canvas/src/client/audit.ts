@@ -37,17 +37,20 @@ const MAX_MEASURE = 80
 const paint = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
 const colours = new Map<string, Rgba | null>()
 function rgba(css: string): Rgba | null {
-  const cached = colours.get(css)
+  const trimmed = css.trim()
+  if (trimmed === '' || trimmed === 'none' || /^url\(/i.test(trimmed)) return null
+  const cached = colours.get(trimmed)
   if (cached !== undefined) return cached
   let out: Rgba | null = null
   if (paint !== null) {
     paint.clearRect(0, 0, 1, 1)
-    paint.fillStyle = css
+    paint.fillStyle = 'rgba(0, 0, 0, 0)'
+    paint.fillStyle = trimmed
     paint.fillRect(0, 0, 1, 1)
     const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data
     out = [r ?? 0, g ?? 0, b ?? 0, (a ?? 0) / 255]
   }
-  colours.set(css, out)
+  colours.set(trimmed, out)
   return out
 }
 
@@ -60,6 +63,12 @@ const over = (top: Rgba, under: Rgba): Rgba => {
 
 const STOP =
   /(?:rgba?|hsla?|color|oklch|oklab|lab|lch)\([^()]*\)|#[0-9a-f]{3,8}\b|\btransparent\b/gi
+const SVG_PAINT_DEF = 'defs, clipPath, mask, symbol, marker'
+
+interface Layer {
+  colour: Rgba | null
+  gradient: Rgba[]
+}
 
 interface Backdrop {
   /** The solid colour behind the element. */
@@ -70,11 +79,157 @@ interface Backdrop {
   image: boolean
 }
 
-/** What is behind `element`: solid layers composited, and any gradient's colours over them. */
-function backdrop(element: Element, root: HTMLElement): Backdrop {
-  const layers: { colour: Rgba | null; gradient: Rgba[] }[] = []
+const covers = (rect: DOMRect, x: number, y: number): boolean =>
+  rect.width > 0 &&
+  rect.height > 0 &&
+  rect.left <= x &&
+  x <= rect.right &&
+  rect.top <= y &&
+  y <= rect.bottom
+
+function withAlpha(colour: Rgba, factor: number): Rgba {
+  return [colour[0], colour[1], colour[2], Math.min(1, Math.max(0, colour[3] * factor))]
+}
+
+/** Extracts CSS background and positioned `<svg>` shape fills from an underlay sibling covering `(cx, cy)`. */
+function underlayLayers(
+  node: Element,
+  stopAt: Element,
+  cx: number,
+  cy: number,
+): { layers: Layer[]; image: boolean } {
+  const out: Layer[] = []
   let image = false
-  for (let at: Element | null = element; at !== null; at = at.parentElement) {
+  const nodeStyle = getComputedStyle(node)
+  if (nodeStyle.display === 'none' || nodeStyle.visibility === 'hidden') {
+    return { layers: out, image }
+  }
+
+  const svgs = node instanceof SVGSVGElement ? [node] : [...node.querySelectorAll('svg')]
+  for (const svg of svgs.reverse()) {
+    const svgStyle = getComputedStyle(svg)
+    if (
+      svgStyle.display === 'none' ||
+      svgStyle.visibility === 'hidden' ||
+      !covers(svg.getBoundingClientRect(), cx, cy)
+    ) {
+      continue
+    }
+    const shapes = [
+      ...svg.querySelectorAll<SVGElement>('path, rect, circle, ellipse, polygon'),
+    ].filter((shape) => shape.closest(SVG_PAINT_DEF) === null)
+    for (const shape of shapes.reverse()) {
+      const shapeStyle = getComputedStyle(shape)
+      if (
+        shapeStyle.display === 'none' ||
+        shapeStyle.visibility === 'hidden' ||
+        !covers(shape.getBoundingClientRect(), cx, cy)
+      ) {
+        continue
+      }
+      const rawFill = (shapeStyle.fill || shape.getAttribute('fill') || '').trim()
+      if (rawFill === '' || rawFill === 'none' || rawFill === 'transparent') continue
+      const fillAlpha = (Number.parseFloat(shapeStyle.fillOpacity) || 1) * opacityOf(shape, stopAt)
+      if (fillAlpha <= 0) continue
+      const urlMatch = /^url\(\s*['"]?#([^'")]+)['"]?\s*\)/i.exec(rawFill)
+      if (urlMatch?.[1] !== undefined) {
+        const def = svg.querySelector(`[id="${CSS.escape(urlMatch[1])}"]`)
+        if (def !== null) {
+          const gradient = [...def.querySelectorAll('stop')]
+            .map((stop) => {
+              const ss = getComputedStyle(stop)
+              const c = rgba(ss.stopColor || stop.getAttribute('stop-color') || '')
+              const so = Number.parseFloat(
+                ss.stopOpacity || stop.getAttribute('stop-opacity') || '1',
+              )
+              return c === null ? null : withAlpha(c, (Number.isNaN(so) ? 1 : so) * fillAlpha)
+            })
+            .filter((c): c is Rgba => c !== null && c[3] > 0)
+          if (gradient.length > 0) out.push({ colour: null, gradient })
+        }
+        continue
+      }
+      const parsed = rgba(rawFill)
+      if (parsed !== null && parsed[3] * fillAlpha > 0) {
+        out.push({ colour: withAlpha(parsed, fillAlpha), gradient: [] })
+      }
+    }
+  }
+
+  if (covers(node.getBoundingClientRect(), cx, cy)) {
+    const alpha = opacityOf(node, stopAt)
+    const bg = rgba(nodeStyle.backgroundColor)
+    const colour = bg !== null && bg[3] * alpha > 0 ? withAlpha(bg, alpha) : null
+    let gradient: Rgba[] = []
+    if (nodeStyle.backgroundImage !== 'none') {
+      if (/url\(/.test(nodeStyle.backgroundImage)) image = true
+      gradient = [...nodeStyle.backgroundImage.matchAll(STOP)]
+        .map((m) => rgba(m[0]))
+        .filter((c): c is Rgba => c !== null && c[3] * alpha > 0)
+        .map((c) => withAlpha(c, alpha))
+    }
+    if (colour !== null || gradient.length > 0) out.push({ colour, gradient })
+  }
+  return { layers: out, image }
+}
+
+const zOrder = (element: Element): number => {
+  const z = Number.parseInt(getComputedStyle(element).zIndex, 10)
+  return Number.isNaN(z) ? 0 : z
+}
+
+/** Siblings inside `parent` that paint behind `at` in DOM / z-index order, topmost first. */
+function siblingsBehind(at: Element, parent: Element): Element[] {
+  const children = [...parent.children]
+  const atIndex = children.indexOf(at)
+  const atZ = zOrder(at)
+  return children
+    .filter((sib, index) => {
+      if (sib === at) return false
+      const sibZ = zOrder(sib)
+      return index < atIndex ? sibZ <= atZ : sibZ < atZ
+    })
+    .reverse()
+}
+
+/** What is behind `element`: solid layers, positioned `<svg>` / underlay fills and gradients composited. */
+function backdrop(element: Element, root: HTMLElement): Backdrop {
+  const layers: Layer[] = []
+  let image = false
+  const box = element.getBoundingClientRect()
+  const cx = box.left + box.width / 2
+  const cy = box.top + box.height / 2
+  const hasPoint = box.width > 0 && box.height > 0
+
+  const pushUnderlays = (candidates: Element[], stopAt: Element): boolean => {
+    if (!hasPoint) return false
+    for (const candidate of candidates) {
+      const found = underlayLayers(candidate, stopAt, cx, cy)
+      if (found.image) image = true
+      for (const layer of found.layers) {
+        layers.push(layer)
+        if (layer.colour !== null && layer.colour[3] >= 1) return true
+      }
+    }
+    return false
+  }
+
+  // Positioned or SVG children inside `element` itself that sit under its direct text.
+  const opaqueInner =
+    hasPoint &&
+    pushUnderlays(
+      [...element.children]
+        .filter(
+          (child) =>
+            child instanceof SVGSVGElement ||
+            /^(?:absolute|fixed)$/.test(getComputedStyle(child).position) ||
+            child.querySelector('svg') !== null,
+        )
+        .reverse(),
+      element,
+    )
+
+  for (let at: Element | null = opaqueInner ? null : element; at !== null; at = at.parentElement) {
     const style = getComputedStyle(at)
     const colour = rgba(style.backgroundColor)
     let gradient: Rgba[] = []
@@ -87,6 +242,12 @@ function backdrop(element: Element, root: HTMLElement): Backdrop {
     if ((colour !== null && colour[3] > 0) || gradient.length > 0) layers.push({ colour, gradient })
     if (colour !== null && colour[3] >= 1) break
     if (at === root) break
+    if (
+      at.parentElement !== null &&
+      pushUnderlays(siblingsBehind(at, at.parentElement), at.parentElement)
+    ) {
+      break
+    }
   }
   let base: Rgba = [255, 255, 255, 1]
   let stops: Rgba[] = []
@@ -100,7 +261,7 @@ function backdrop(element: Element, root: HTMLElement): Backdrop {
   return { base, stops, image }
 }
 
-function opacityOf(element: Element, root: HTMLElement): number {
+function opacityOf(element: Element, root: Element): number {
   let opacity = 1
   for (let at: Element | null = element; at !== null; at = at.parentElement) {
     opacity *= Number.parseFloat(getComputedStyle(at).opacity) || 0

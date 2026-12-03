@@ -11,8 +11,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { findBoards, pinup as pinupVite } from '@zvirb/pinup-canvas/vite'
-import { boardIdFromPath, type PinupConfig } from '@zvirb/pinup-core'
-import { findConfig, loadConfig } from '@zvirb/pinup-core/node'
+import { boardIdFromPath, type PinupConfig, type PinupConfigInput } from '@zvirb/pinup-core'
+import { findConfig, loadConfig, resolveDefaults } from '@zvirb/pinup-core/node'
 import type { AstroIntegration } from 'astro'
 import type { AstroBoard } from './index.ts'
 
@@ -35,12 +35,14 @@ export interface AstroOptions {
 const toPath = (value: string | URL) =>
   value instanceof URL ? fileURLToPath(value) : resolve(value)
 
-const isConfig = (value: unknown): value is PinupConfig =>
-  typeof value === 'object' && value !== null && 'boundary' in value && 'themes' in value
+const isConfig = (value: unknown): value is PinupConfigInput =>
+  typeof value === 'object' &&
+  value !== null &&
+  ('boundary' in value || 'themes' in value || 'tokens' in value || 'name' in value)
 
 /** `pinup()`, `pinup({ layout })`, or `pinup(config, { layout })`. */
 export function pinup(
-  configOrOptions?: PinupConfig | AstroOptions,
+  configOrOptions?: PinupConfigInput | AstroOptions,
   maybeOptions: AstroOptions = {},
 ): AstroIntegration {
   const given = isConfig(configOrOptions) ? configOrOptions : undefined
@@ -69,7 +71,6 @@ export function pinup(
           addWatchFile(loaded.path)
           addWatchFile(loaded.localPath ?? resolve(loaded.root, 'pinup.local.ts'))
         } else {
-          config = given
           const found = findConfig(from)
           root =
             options.root !== undefined
@@ -77,6 +78,7 @@ export function pinup(
               : found === undefined
                 ? resolve(site, '../..')
                 : dirname(found)
+          config = resolveDefaults(given, root)
         }
         const slash = astro.trailingSlash === 'never' ? '' : '/'
         const astroBoards = () =>

@@ -78,6 +78,64 @@ describe('data-ui', () => {
     })
     expect(problems.map((p) => p.file)).toEqual(['packages/ui/src/card/Card.astro'])
   })
+
+  it('recognizes React Native dataSet={{ ui: ... }} without a data-ui comment', () => {
+    root = mkdtempSync(join(tmpdir(), 'pinup-'))
+    write(
+      'packages/ui/src/stat-card/stat-card.tsx',
+      "export const StatCard = () => <View dataSet={{ ui: 'StatCard' }} />",
+    )
+    expect(run()).toEqual([])
+  })
+})
+
+describe('multi-folder boundary.ui, exclude and allow', () => {
+  it('allows relative imports across sibling ui folders and into boundary.allow, skipping boundary.exclude', () => {
+    root = mkdtempSync(join(tmpdir(), 'pinup-'))
+    write('apps/app/package.json', JSON.stringify({ name: 'ledus-app' }))
+    write('apps/app/src/platform/clock/types.ts', 'export interface Clock { now(): number }')
+    write('apps/app/src/store/db.ts', 'export const db = {}')
+    write(
+      'apps/app/src/ui/button/button.tsx',
+      "export const Button = () => <Pressable dataSet={{ ui: 'Button' }} />",
+    )
+    write(
+      'apps/app/src/features/timer/timer.tsx',
+      [
+        "import { Button } from '../../ui/button/button'",
+        "import type { Clock } from '../../platform/clock/types'",
+        "export const Timer = () => <View dataSet={{ ui: 'Screen:Timer' }}><Button /></View>",
+      ].join('\n'),
+    )
+    write(
+      'apps/app/src/features/timer/bad.tsx',
+      "import { db } from '../../store/db'\nexport const Bad = () => null",
+    )
+    write(
+      'apps/app/src/features/widget/widget.tsx',
+      "import { NativeModules } from 'apps/native'\nexport const Widget = () => <View />",
+    )
+    write('apps/app/src/features/widget/widget.pinup.tsx', '')
+
+    const problems = check({
+      root,
+      path: join(root, 'pinup.config.ts'),
+      config: {
+        name: 'ledus',
+        themes: [{ id: 'light', label: 'Light', attributes: {} }],
+        boundary: {
+          ui: ['apps/app/src/ui', 'apps/app/src/features'],
+          exclude: ['apps/app/src/features/widget/**'],
+          allow: ['apps/app/src/platform/*/*.ts'],
+        },
+      },
+    })
+    expect(problems).toHaveLength(1)
+    expect(problems[0]).toMatchObject({
+      rule: 'boundary',
+      file: 'apps/app/src/features/timer/bad.tsx',
+    })
+  })
 })
 
 describe('raw values', () => {
